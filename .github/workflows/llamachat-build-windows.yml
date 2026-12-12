@@ -5,6 +5,13 @@ on:
     branches: [llamachat]
     paths:
       - '.github/workflows/llamachat-build-windows.yml'
+      - 'src-tauri/**'
+      - 'web-app/**'
+      - 'core/**'
+      - 'extensions/**'
+      - 'package.json'
+      - 'yarn.lock'
+      - 'Makefile'
 permissions:
   contents: read
 concurrency:

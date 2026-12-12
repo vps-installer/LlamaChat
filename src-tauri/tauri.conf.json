@@ -1,9 +1,9 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Jan",
-  "mainBinaryName": "Jan-Desktop",
+  "productName": "LlamaChat",
+  "mainBinaryName": "LlamaChat",
   "version": "0.8.5",
-  "identifier": "jan.ai.app",
+  "identifier": "com.vpsinstaller.llamachat",
   "build": {
     "frontendDist": "../web-app/dist",
     "devUrl": "http://localhost:1420",
@@ -29,7 +29,7 @@
         "media-src": "'self' asset: http://asset.localhost blob: data: https:",
         "frame-src": "'self' preview: http://preview.localhost",
         "style-src": "'unsafe-inline' 'self' https://fonts.googleapis.com",
-        "script-src": "'self' 'unsafe-eval' asset: $APPDATA/**.* http://asset.localhost https://eu-assets.i.posthog.com https://posthog.com"
+        "script-src": "'self' 'unsafe-eval' asset: $APPDATA/**.* http://asset.localhost"
       },
       "dangerousDisableAssetCspModification": ["style-src"],
       "assetProtocol": {
@@ -48,20 +48,10 @@
     "os": {
       "version": "latest",
       "resolve": true
-    },
-    "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDJFNDEzMEVCMUEzNUFENDQKUldSRXJUVWE2ekJCTGc1Mm1BVXgrWmtES3huUlBFR0lCdG5qbWFvMzgyNDhGN3VTTko5Q1NtTW0K",
-      "endpoints": [
-        "https://apps.jan.ai/update-check",
-        "https://github.com/janhq/jan/releases/latest/download/latest.json"
-      ],
-      "windows": {
-        "installMode": "passive"
-      }
     }
   },
   "bundle": {
-    "publisher": "Menlo Research Pte. Ltd.",
+    "publisher": "LlamaChat",
     "active": true,
     "createUpdaterArtifacts": false,
     "icon": [

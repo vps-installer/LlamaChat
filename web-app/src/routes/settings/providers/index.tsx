@@ -91,7 +91,7 @@ function ModelProviders() {
       <HeaderPage>
         <div className={cn("flex items-center justify-between w-full mr-2 pr-3", !IS_MACOS && "pr-30")}>
           <span className='font-medium text-base font-studio'>{t('common:settings')}</span>
-          <AddProviderDialog onCreateProvider={createProvider}>
+          {!IS_WINDOWS && <AddProviderDialog onCreateProvider={createProvider}>
             <Button
               data-testid="add-provider-trigger"
               variant="outline"
@@ -101,7 +101,7 @@ function ModelProviders() {
               <IconCirclePlus size={16} />
               <span>{t('provider:addProvider')}</span>
             </Button>
-          </AddProviderDialog>
+          </AddProviderDialog>}
         </div>
       </HeaderPage>
       <div className="flex h-[calc(100%-60px)]">

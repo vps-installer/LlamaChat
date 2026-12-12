@@ -603,6 +603,7 @@ export async function generatePreset(
     // explicitly leaves a user-set context alone (common/fit.cpp: "context size
     // set by user -> no change") and only bails on an explicit n_gpu_layers. The
     // old gate is why "Increase Context Size" did nothing while Fit was on.
+    const localGemma = /gemma.*e4b/i.test(modelId + ' ' + mc.model_path)
     let ctxEmitted = false
     if (
       typeof mc.ctx_size === 'number' &&
@@ -621,6 +622,8 @@ export async function generatePreset(
       mc.n_gpu_layers >= -2
     ) {
       lines.push(`n-gpu-layers = ${mc.n_gpu_layers}`)
+    } else if (localGemma && !fitEnabled && mc.n_gpu_layers == null) {
+      lines.push('n-gpu-layers = 99')
     }
     if (
       typeof mc.flash_attn === 'string' &&

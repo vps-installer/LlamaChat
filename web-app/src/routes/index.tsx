@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { createFileRoute, useSearch } from '@tanstack/react-router'
+import { createFileRoute, useSearch, Link } from '@tanstack/react-router'
 import ChatInput from '@/containers/ChatInput'
 import HeaderPage from '@/containers/HeaderPage'
 import { useTranslation } from '@/i18n/react-i18next-compat'
@@ -49,7 +49,21 @@ function Index() {
   }, [setCurrentThreadId])
 
   if (!hasValidProviders) {
-    return <SetupScreen />
+    if (!IS_WINDOWS) return <SetupScreen />
+    return (
+      <div className="flex h-full flex-col">
+        <HeaderPage><span>LlamaChat</span></HeaderPage>
+        <main className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
+          <h1 className="text-3xl font-semibold">LlamaChat</h1>
+          <p className="text-muted-foreground">Windows · llama.cpp · Vulkan</p>
+          <Link className="rounded-lg bg-primary px-5 py-3 text-primary-foreground"
+            to={route.settings.providers} params={{ providerName: 'llamacpp' }}>
+            {t('providers:import')} GGUF
+          </Link>
+          <p className="text-sm text-muted-foreground">Gemma 4 E4B · QAT / Q6_K</p>
+        </main>
+      </div>
+    )
   }
 
   return (

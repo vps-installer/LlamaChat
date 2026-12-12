@@ -2777,6 +2777,9 @@ const ChatInput = memo(function ChatInput({
                         </DropdownMenu>
                       )
                     }
+                    const gemmaId = selectedModel?.id ?? ''
+                    const gemma = showThinkingBudget && /gemma.*e4b/i.test(gemmaId)
+                    const profile = /q6/i.test(gemmaId) ? 'Precision Q6' : 'Fast'
                     const setReasoning = (value: 'auto' | 'on' | 'off') =>
                       updateModelSetting(
                         'reasoning',
@@ -2860,7 +2863,7 @@ const ChatInput = memo(function ChatInput({
                             )}
                           </DropdownMenuItem>
                           <DropdownMenuItem onClick={() => setReasoning('on')}>
-                            On
+                            {gemma ? profile + ' · Thinking On' : 'On'}
                             {reasoningValue === 'on' && (
                               <span className="ml-auto text-xs text-muted-foreground">
                                 ✓
@@ -2868,7 +2871,7 @@ const ChatInput = memo(function ChatInput({
                             )}
                           </DropdownMenuItem>
                           <DropdownMenuItem onClick={() => setReasoning('off')}>
-                            Off
+                            {gemma ? 'Direct · Thinking Off' : 'Off'}
                             {reasoningValue === 'off' && (
                               <span className="ml-auto text-xs text-muted-foreground">
                                 ✓

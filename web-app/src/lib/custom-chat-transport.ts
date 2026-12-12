@@ -1343,6 +1343,7 @@ export class CustomChatTransport implements ChatTransport<UIMessage> {
     // model, even if the user switches provider mid-request.
     const { selectedModel, selectedProvider: providerId } = this.getModelSelection()
     const modelId = selectedModel?.id
+    const gemmaProfile = providerId === 'llamacpp' && /gemma.*e4b/i.test(modelId ?? '')
     const effectiveProviderName = providerId
     const provider = useModelProvider.getState().getProviderByName(providerId)
     if (!this.serviceHub || !modelId || !provider) {
@@ -1360,7 +1361,7 @@ export class CustomChatTransport implements ChatTransport<UIMessage> {
 
       const reasoningParams = buildLlamacppReasoningParams(
         effectiveProviderName,
-        selectedModel?.settings?.reasoning?.controller_props?.value as
+        (selectedModel?.settings?.reasoning?.controller_props?.value ?? (gemmaProfile ? 'on' : undefined)) as
           | 'auto'
           | 'on'
           | 'off'
@@ -1397,6 +1398,10 @@ export class CustomChatTransport implements ChatTransport<UIMessage> {
       // Create the model before refreshing tools so the MCP orchestrator can run
       // structured LLM routing when many servers are connected.
       const mergedParams: Record<string, unknown> = {
+        ...(gemmaProfile ? {
+          temperature: 0.6, top_k: 40, top_p: 0.95, min_p: 0.05,
+          seed: 42, repeat_penalty: 1, dry_multiplier: 0,
+        } : {}),
         ...modelSamplingDefaults,
         ...(inferenceParams ?? {}),
         ...reasoningParams,
@@ -1453,7 +1458,7 @@ export class CustomChatTransport implements ChatTransport<UIMessage> {
     const effectiveSystem = this.buildSystemPrompt(messagesToConvert)
 
     const maxOutputTokens: number | undefined = (() => {
-      const raw = inferenceParams.max_output_tokens ?? inferenceParams.max_tokens
+      const raw = inferenceParams.max_output_tokens ?? inferenceParams.max_tokens ?? (gemmaProfile ? 4096 : undefined)
       if (raw === undefined || raw === null) return undefined
       const n = typeof raw === 'number' ? raw : Number(raw)
       return isNaN(n) ? undefined : n

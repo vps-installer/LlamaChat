@@ -15,10 +15,10 @@ use crate::core::state::AppState;
 
 /// Canonical Jan app support directory (`%APPDATA%/Jan` on Windows).
 fn resolve_human_readable_app_data_dir() -> Option<PathBuf> {
-    paths::data_dir().map(|d| d.join(env!("CARGO_PKG_NAME")))
+    paths::data_dir().map(|d| d.join("LlamaChat"))
 }
 
-/// Tauri bundle-id app support directory (e.g. `%APPDATA%/jan.ai.app` on Windows).
+/// Tauri bundle-id app support directory (e.g. `%APPDATA%/com.vpsinstaller.llamachat` on Windows).
 fn resolve_bundle_app_data_dir() -> Option<PathBuf> {
     paths::data_dir().map(|d| d.join(TAURI_BUNDLE_IDENTIFIER))
 }
@@ -68,7 +68,7 @@ fn legacy_app_config_candidate_paths(_app_data_dir: &Path) -> Vec<PathBuf> {
 
     #[cfg(target_os = "linux")]
     {
-        let package_name = env!("CARGO_PKG_NAME");
+        let package_name = "LlamaChat";
         if let Some(config_dir) = dirs::config_dir() {
             let legacy = config_dir.join(package_name).join(CONFIGURATION_FILE_NAME);
             if legacy != _app_data_dir.join(CONFIGURATION_FILE_NAME) {
@@ -82,7 +82,7 @@ fn legacy_app_config_candidate_paths(_app_data_dir: &Path) -> Vec<PathBuf> {
 
 #[cfg(not(feature = "cli"))]
 fn app_data_dir_with_fallback<R: Runtime>(app_handle: &tauri::AppHandle<R>) -> PathBuf {
-    let package_name = env!("CARGO_PKG_NAME");
+    let package_name = "LlamaChat";
     paths::data_dir_for(app_handle)
         .unwrap_or_else(|err| {
             log::error!("Failed to get data directory: {err}. Using home directory instead.");
@@ -104,7 +104,7 @@ fn app_data_dir_with_fallback<R: Runtime>(app_handle: &tauri::AppHandle<R>) -> P
 /// with fallback recovery from bundle-id location when needed.
 pub fn resolve_config_file_path() -> PathBuf {
     let app_data = resolve_human_readable_app_data_dir().unwrap_or_else(|| {
-        let package_name = env!("CARGO_PKG_NAME");
+        let package_name = "LlamaChat";
         let home = std::env::var("HOME")
             .or_else(|_| std::env::var("USERPROFILE"))
             .unwrap_or_default();
@@ -164,7 +164,7 @@ pub fn resolve_jan_data_folder() -> PathBuf {
     }
 
     // Default: data_dir/Jan/data  (mirrors default_data_folder_path)
-    let app_name = std::env::var("APP_NAME").unwrap_or_else(|_| "Jan".to_string());
+    let app_name = std::env::var("APP_NAME").unwrap_or_else(|_| "LlamaChat".to_string());
     if let Some(data_dir) = paths::data_dir() {
         return data_dir.join(&app_name).join("data");
     }
@@ -533,7 +533,7 @@ mod tests {
         let tmp = tempdir().expect("temp dir");
         let canonical_dir = tmp.path().join("Jan");
         let canonical = canonical_dir.join(CONFIGURATION_FILE_NAME);
-        let legacy = tmp.path().join("jan.ai.app").join(CONFIGURATION_FILE_NAME);
+        let legacy = tmp.path().join("com.vpsinstaller.llamachat").join(CONFIGURATION_FILE_NAME);
 
         fs::create_dir_all(legacy.parent().unwrap()).expect("create legacy dir");
         fs::write(&legacy, r#"{"data_folder":"D:\\jan.ai"}"#).expect("write legacy config");
@@ -556,7 +556,7 @@ mod tests {
         let tmp = tempdir().expect("temp dir");
         let canonical_dir = tmp.path().join("Jan");
         let canonical = canonical_dir.join(CONFIGURATION_FILE_NAME);
-        let legacy = tmp.path().join("jan.ai.app").join(CONFIGURATION_FILE_NAME);
+        let legacy = tmp.path().join("com.vpsinstaller.llamachat").join(CONFIGURATION_FILE_NAME);
 
         fs::create_dir_all(canonical.parent().unwrap()).expect("create canonical dir");
         fs::create_dir_all(legacy.parent().unwrap()).expect("create legacy dir");

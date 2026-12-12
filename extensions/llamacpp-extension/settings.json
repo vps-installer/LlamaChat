@@ -74,7 +74,7 @@
     "description": "Number of threads to use during generation (-1 for logical cores).",
     "controllerType": "input",
     "controllerProps": {
-      "value": -1,
+      "value": 2,
       "placeholder": "-1",
       "type": "number",
       "textAlign": "right"
@@ -246,7 +246,7 @@
     "description": "Enable Flash Attention for optimized performance.",
     "controllerType": "dropdown",
     "controllerProps": {
-      "value": "auto",
+      "value": "off",
       "options": [
         {
           "value": "auto",
@@ -269,7 +269,7 @@
     "description": "Number of parallel sequences to decode (0 = llama.cpp default). Jan reserves no slot of its own: chat, Cowork and background requests all share slot 0 and their KV caches are parked and restored per conversation.",
     "controllerType": "input",
     "controllerProps": {
-      "value": 0,
+      "value": 1,
       "placeholder": "0",
       "type": "number",
       "textAlign": "right",
@@ -479,7 +479,7 @@
     "description": "Prompt cache size in MiB (default: 8192, or off for decision models unless changed). -1 is unlimited, 0 disables it.",
     "controllerType": "input",
     "controllerProps": {
-      "value": 8192,
+      "value": 0,
       "placeholder": "8192",
       "type": "number",
       "textAlign": "right"

@@ -99,7 +99,7 @@ describe('TauriProvidersService', () => {
   })
 
   describe('getProviders', () => {
-    it('returns builtin + runtime providers on success', async () => {
+    it('returns only the bundled llama.cpp engine', async () => {
       const mockEngine = {
         list: vi.fn().mockResolvedValue([
           { id: 'local-model', name: 'Local', description: 'desc' },
@@ -109,13 +109,12 @@ describe('TauriProvidersService', () => {
         inferenceUrl: 'http://localhost:1337/chat/completions',
       }
       vi.mocked(EngineManager.instance).mockReturnValue({
-        engines: new Map([['llama.cpp', mockEngine]]),
+        engines: new Map([['llamacpp', mockEngine]]),
       } as any)
 
       const result = await svc.getProviders()
-      expect(result.length).toBeGreaterThan(0)
-      // Runtime provider first, then builtins
-      const llama = result.find((p: any) => p.provider === 'llama.cpp')
+      expect(result).toHaveLength(1)
+      const llama = result.find((p: any) => p.provider === 'llamacpp')
       expect(llama).toBeDefined()
       expect(llama!.models).toHaveLength(1)
     })
@@ -128,11 +127,11 @@ describe('TauriProvidersService', () => {
         inferenceUrl: 'http://localhost:1337/chat/completions',
       }
       vi.mocked(EngineManager.instance).mockReturnValue({
-        engines: new Map([['test-engine', mockEngine]]),
+        engines: new Map([['llamacpp', mockEngine]]),
       } as any)
 
       const result = await svc.getProviders()
-      const provider = result.find((p: any) => p.provider === 'test-engine')
+      const provider = result.find((p: any) => p.provider === 'llamacpp')
       expect(provider!.models[0].capabilities).toContain('tools')
     })
 
@@ -144,11 +143,11 @@ describe('TauriProvidersService', () => {
         inferenceUrl: 'http://localhost:1337/chat/completions',
       }
       vi.mocked(EngineManager.instance).mockReturnValue({
-        engines: new Map([['emb-engine', mockEngine]]),
+        engines: new Map([['llamacpp', mockEngine]]),
       } as any)
 
       const result = await svc.getProviders()
-      const provider = result.find((p: any) => p.provider === 'emb-engine')
+      const provider = result.find((p: any) => p.provider === 'llamacpp')
       expect(provider!.models[0].capabilities).toContain('embeddings')
     })
 
@@ -160,12 +159,12 @@ describe('TauriProvidersService', () => {
         inferenceUrl: 'http://localhost:1337/chat/completions',
       }
       vi.mocked(EngineManager.instance).mockReturnValue({
-        engines: new Map([['test-engine', mockEngine]]),
+        engines: new Map([['llamacpp', mockEngine]]),
       } as any)
 
       const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
       const result = await svc.getProviders()
-      expect(result.find((p: any) => p.provider === 'test-engine')).toBeDefined()
+      expect(result.find((p: any) => p.provider === 'llamacpp')).toBeDefined()
       expect(warnSpy).toHaveBeenCalled()
       warnSpy.mockRestore()
     })
@@ -189,11 +188,11 @@ describe('TauriProvidersService', () => {
         inferenceUrl: 'http://localhost:1337/chat/completions',
       }
       vi.mocked(EngineManager.instance).mockReturnValue({
-        engines: new Map([['test', mockEngine]]),
+        engines: new Map([['llamacpp', mockEngine]]),
       } as any)
 
       const result = await svc.getProviders()
-      const provider = result.find((p: any) => p.provider === 'test')
+      const provider = result.find((p: any) => p.provider === 'llamacpp')
       expect(provider!.settings).toEqual([
         { key: 'api_key', title: 'API Key', description: 'Key', controller_type: 'input', controller_props: {} },
       ])
