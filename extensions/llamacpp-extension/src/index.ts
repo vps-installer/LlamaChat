@@ -2094,7 +2094,7 @@ export default class llamacpp_extension extends AIEngine implements EmbeddingEng
       const rawName = modelMetadata.metadata?.['general.name']
       if (typeof rawName === 'string') {
         const normalized = rawName.trim().replace(/\s+/g, '-')
-        if (normalized.length > 0) resolvedName = normalized
+        if (normalized.length > 0 && !/^hf$/i.test(normalized)) resolvedName = normalized
       }
 
       // Validate mmproj file if present

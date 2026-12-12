@@ -51,21 +51,11 @@ describe('LlamacppEngineInfo', () => {
     )
   })
 
-  // The bundled engine has no version picker, so the panel names the way out
-  // when that one version regresses a model: the user's own llama-server.
-  it('points to running another llama.cpp version as a custom provider', async () => {
+  it('shows local engine information without external provider setup', async () => {
     getEngineVersion.mockResolvedValue(PIN)
     render(<LlamacppEngineInfo />)
-
-    expect(
-      await screen.findByText(/engineOtherVersion$/)
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('link', { name: /engineOtherVersionLink/ })
-    ).toHaveAttribute(
-      'href',
-      'https://jan.ai/docs/desktop/remote-models/custom-endpoint#use-a-different-llamacpp-version'
-    )
+    expect(await screen.findByText(/engineBundled$/)).toBeInTheDocument()
+    expect(screen.queryByText(/engineOtherVersion/)).not.toBeInTheDocument()
   })
 
   // A panel with blanks in it makes a weaker claim than no panel: on a build

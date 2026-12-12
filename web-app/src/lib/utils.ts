@@ -124,6 +124,11 @@ export function splitHtmlArtifacts(content: string): MarkdownSegment[] {
  * Get the display name for a model, falling back to the model ID if no display name is set
  */
 export function getModelDisplayName(model: Model): string {
+  // Some converters put only "Hf" in general.name. Older imports
+  // persisted this placeholder. Keep the model id and thread links intact.
+  if (/^hf$/i.test(model.displayName?.trim() ?? '')) {
+    return model.id.split(/[\\/]/).pop()?.replace(/\.gguf$/i, '') || model.id
+  }
   return model.displayName || model.id
 }
 

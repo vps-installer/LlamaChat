@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/react-i18next-compat'
 import {
   Dialog,
   DialogContent,
@@ -152,6 +153,8 @@ export const ImportLlamacppModelDialog = ({
 }: ImportLlamacppModelDialogProps) => {
   const serviceHub = useServiceHub()
   const [open, setOpen] = useState(false)
+  const { i18n } = useTranslation()
+  const label = (key: string) => i18n.t('providers:gguf.' + key)
   const [importing, setImporting] = useState(false)
   const [isMultimodal, setIsMultimodal] = useState(false)
   const [modelFile, setModelFile] = useState<string | null>(null)
@@ -403,7 +406,7 @@ export const ImportLlamacppModelDialog = ({
 
     // Check if model already exists
     const modelExists = provider.models.some(
-      (model) => model.name === modelName
+      (model) => model.id?.toLowerCase() === modelName.toLowerCase() || model.name === modelName
     )
 
     if (modelExists) {
@@ -484,13 +487,10 @@ export const ImportLlamacppModelDialog = ({
       >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            Import Model
+            {label('title')}
           </DialogTitle>
           <DialogDescription>
-            Import a GGUF model file to add it to your collection. Enable
-            multimodal support to attach an mmproj for image or audio input,
-            or draft model support for speculative decoding. Embedding models
-            are detected automatically.
+            {label('desc')}
           </DialogDescription>
         </DialogHeader>
 
@@ -501,10 +501,9 @@ export const ImportLlamacppModelDialog = ({
                 <IconSparkles size={20} className="text-muted-foreground" />
               </div>
               <div className="flex-1">
-                <h3 className="font-medium">Multimodal Support</h3>
+                <h3 className="font-medium">{label('multi')}</h3>
                 <p className="text-sm text-muted-foreground leading-normal">
-                  Enable if your model uses an mmproj for image or audio input.
-                  Modalities are detected from the projector file.
+                  {label('multiHelp')}
                 </p>
               </div>
               <Switch
@@ -531,11 +530,9 @@ export const ImportLlamacppModelDialog = ({
                 <IconBolt size={20} className="text-muted-foreground" />
               </div>
               <div className="flex-1">
-                <h3 className="font-medium">Draft Model Support</h3>
+                <h3 className="font-medium">{label('draft')}</h3>
                 <p className="text-sm text-muted-foreground leading-normal">
-                  Attach a smaller draft model (including MTP draft heads) for
-                  speculative decoding. The draft model must share the main
-                  model&apos;s tokenizer and vocabulary.
+                  {label('draftHelp')}
                 </p>
               </div>
               <Switch
@@ -560,7 +557,7 @@ export const ImportLlamacppModelDialog = ({
             <div className=" rounded-lg p-3">
               <div className="flex items-center gap-2">
                 <span className="text-sm font-medium text-muted-foreground">
-                  Model will be saved as:
+                  {label('filename')}
                 </span>
               </div>
               <p className="text-sm font-mono mt-1">
@@ -575,10 +572,10 @@ export const ImportLlamacppModelDialog = ({
             <div className="border  rounded-lg p-4 space-y-3">
               <div className="flex items-center gap-2">
                 <h3 className="font-medium">
-                  Model File (GGUF)
+                  {label('file')}
                 </h3>
                 <span className="text-xs bg-secondary px-2 py-1 rounded-sm">
-                  Required
+                  {label('required')}
                 </span>
               </div>
 
@@ -610,7 +607,7 @@ export const ImportLlamacppModelDialog = ({
                         onClick={() => handleFileSelect('model')}
                         disabled={importing || isValidating}
                       >
-                        Change
+                        {label('change')}
                       </Button>
                     </div>
                   </div>
@@ -673,7 +670,7 @@ export const ImportLlamacppModelDialog = ({
                   disabled={importing}
                   className="w-full h-12 border border-dashed text-muted-foreground"
                 >
-                  Select GGUF File
+                  {label('select')}
                 </Button>
               )}
             </div>
@@ -715,7 +712,7 @@ export const ImportLlamacppModelDialog = ({
                           onClick={() => handleFileSelect('mmproj')}
                           disabled={importing || isValidatingMmproj}
                         >
-                          Change
+                          {label('change')}
                         </Button>
                       </div>
                       {!isValidatingMmproj &&
@@ -824,7 +821,7 @@ export const ImportLlamacppModelDialog = ({
                           onClick={() => handleFileSelect('draft')}
                           disabled={importing || isValidatingDraft}
                         >
-                          Change
+                          {label('change')}
                         </Button>
                       </div>
                     </div>
@@ -885,7 +882,7 @@ export const ImportLlamacppModelDialog = ({
             onClick={() => handleOpenChange(false)}
             disabled={importing}
           >
-            Cancel
+            {label('cancel')}
           </Button>
           <Button
             onClick={handleImport}
@@ -905,7 +902,7 @@ export const ImportLlamacppModelDialog = ({
             }
           >
             {importing && <IconLoader2 className="mr-2 size-4 animate-spin" />}
-            {importing ? 'Importing...' : 'Import Model'}
+            {label(importing ? 'busy' : 'title')}
           </Button>
         </div>
       </DialogContent>

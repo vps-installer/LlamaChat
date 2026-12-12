@@ -164,11 +164,13 @@ describe('DropdownModelProvider - Display Name Integration', () => {
   })
 
   it.each([
+    ['Fast', 'gemma-4-E4B_q4_0-it.gguf', 'on'],
+    ['Direct', 'gemma-4-E4B_q4_0-it.gguf', 'off'],
     ['Fast', 'Gemma-4-E4B-QAT', 'on'],
     ['Direct', 'Gemma-4-E4B-QAT', 'off'],
     ['Precision Q6', 'gemma-4-E4B-it-Q6_K', 'on'],
   ])('selects %s on its physical GGUF', (label, id, value) => {
-    const models = ['Gemma-4-E4B-QAT', 'gemma-4-E4B-it-Q6_K'].map(id => ({
+    const models = [id.includes('q4_0') ? id : 'Gemma-4-E4B-QAT', 'gemma-4-E4B-it-Q6_K'].map(id => ({
       id, capabilities: ['completion'],
     }))
     const provider = { ...mockProviders[0], models }

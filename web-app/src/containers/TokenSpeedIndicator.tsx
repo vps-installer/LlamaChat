@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/react-i18next-compat'
 import { memo } from 'react'
 import { toNumber } from '@/utils/number'
 import { Gauge } from 'lucide-react'
@@ -28,6 +29,7 @@ interface TokenSpeedIndicatorProps {
 
 export const TokenSpeedIndicator = memo(
   ({ metadata, streaming }: TokenSpeedIndicatorProps) => {
+    const russian = useTranslation().i18n?.language === 'ru'
     const showTokenSpeed = useInterfaceSettings((s) => s.showTokenSpeed)
 
     const nonStreamingAssistantParam =
@@ -56,12 +58,12 @@ export const TokenSpeedIndicator = memo(
           {displaySpeed > 0 && (
             <div className="flex items-center gap-1">
               <Gauge size={16} />
-              <span>{displaySpeed} tokens/sec</span>
+              <span>{displaySpeed} {russian ? 'ток/с' : 'tokens/sec'}</span>
             </div>
           )}
           {displayTokenCount > 0 && (
             <span className="text-muted-foreground">
-              ({displayTokenCount} tokens)
+              ({displayTokenCount} {russian ? 'ток.' : 'tokens'})
             </span>
           )}
         </div>

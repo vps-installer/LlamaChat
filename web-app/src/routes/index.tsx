@@ -52,7 +52,7 @@ function Index() {
     if (!IS_WINDOWS) return <SetupScreen />
     return (
       <div className="flex h-full flex-col">
-        <HeaderPage><span>LlamaChat</span></HeaderPage>
+        <HeaderPage><span /></HeaderPage>
         <main className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
           <h1 className="text-3xl font-semibold">LlamaChat</h1>
           <p className="text-muted-foreground">Windows · llama.cpp · Vulkan</p>
@@ -60,7 +60,7 @@ function Index() {
             to={route.settings.providers} params={{ providerName: 'llamacpp' }}>
             {t('providers:import')} GGUF
           </Link>
-          <p className="text-sm text-muted-foreground">Gemma 4 E4B · QAT / Q6_K</p>
+          <p className="text-sm text-muted-foreground">Gemma 4 E4B · Q4_0 / QAT / Q6_K</p>
         </main>
       </div>
     )

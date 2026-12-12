@@ -9,5 +9,16 @@
   "sendMessage": "Отправить сообщение",
   "newConversation": "Новый диалог",
   "clearHistory": "Очистить историю",
-  "done": "Done"
+  "done": "Готово",
+  "reasoning": {
+    "label": "Рассуждения…",
+    "thinking": "Рассуждения",
+    "working": "Работаю…",
+    "showFullTimeline": "Показать все шаги",
+    "showCurrentStep": "Только текущий шаг",
+    "thoughtForAWhile": "Рассуждения заняли несколько секунд",
+    "thoughtFor": "Рассуждения · {{duration}}",
+    "workedForAWhile": "Работа заняла несколько секунд",
+    "workedFor": "Время работы · {{duration}}"
+  }
 }

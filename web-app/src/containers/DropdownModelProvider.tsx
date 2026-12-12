@@ -558,7 +558,7 @@ const DropdownModelProvider = memo(function DropdownModelProvider({
               {searchableItems.flatMap((item) => {
                 const id = item.model.id
                 if (item.provider.provider !== 'llamacpp' || !/gemma.*e4b/i.test(id)) return []
-                const labels = /q6/i.test(id) ? ['Precision Q6'] : /qat/i.test(id) ? ['Fast', 'Direct'] : []
+                const labels = /q6/i.test(id) ? ['Precision Q6'] : /(?:qat|q4_0)(?![a-z0-9])/i.test(id) ? ['Fast', 'Direct'] : []
                 return labels.map(label => (
                   <button
                     type="button"

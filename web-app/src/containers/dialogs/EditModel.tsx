@@ -6,6 +6,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import { getModelDisplayName } from '@/lib/utils'
 import { Switch } from '@/components/ui/switch'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -85,7 +86,7 @@ export const DialogEditModel = ({
       setOriginalCapabilities(capsObject)
 
       // Use existing displayName if available, otherwise fall back to model ID
-      const displayNameValue = (selectedModel as Model & { displayName?: string }).displayName || selectedModel.id
+      const displayNameValue = getModelDisplayName(selectedModel as Model)
       setDisplayName(displayNameValue)
       setOriginalDisplayName(displayNameValue)
     }

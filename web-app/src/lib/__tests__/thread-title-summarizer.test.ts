@@ -111,6 +111,16 @@ describe('generateThreadTitle', () => {
     mockCreateModel.mockResolvedValue(mockModel)
   })
 
+  it('falls back to the first Russian question when the model replies in English', async () => {
+    mockGenerateText.mockResolvedValue({ text: 'User Requests Simple Math' })
+    const title = await generateThreadTitle(
+      'User: Сколько будет 17 × 23? Ответь только числом.\n\nAssistant: 391',
+      new AbortController().signal
+    )
+    expect(title).toBe('Сколько будет 17 × 23?')
+    expect(mockGenerateText.mock.calls[0][0].messages[0].content).toContain('на русском языке')
+  })
+
   it('returns a cleaned title on success', async () => {
     mockGenerateText.mockResolvedValue({ text: 'Python List Sorting' })
 

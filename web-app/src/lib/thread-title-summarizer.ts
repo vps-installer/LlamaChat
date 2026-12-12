@@ -6,12 +6,19 @@ import { BACKGROUND_THREAD_ID, CHAT_SLOT_ID } from '@/constants/models'
 const MAX_TITLE_WORDS = 10
 const MAX_PROMPT_LENGTH = 1500
 
+function firstUserText(transcript: string): string {
+  return (transcript.match(/(?:^|\n)User: ([^\n]+)/)?.[1] ?? transcript.split('\n')[0]).trim()
+}
+
 function buildSummarizePrompt(transcript: string): string {
   const truncated =
     transcript.length > MAX_PROMPT_LENGTH
       ? transcript.slice(0, MAX_PROMPT_LENGTH) + '...'
       : transcript
-  return `Summarize the following conversation into a concise title of at most ${MAX_TITLE_WORDS} words. Capture the overall topic, not just the latest turn. Output the title only, no quotes, no explanation.\n\nConversation:\n${truncated}`
+  if (/[а-яё]/i.test(firstUserText(transcript))) {
+    return `Придумай короткое название диалога на русском языке, до ${MAX_TITLE_WORDS} слов. Сохрани тему и числа. Верни только название без кавычек и пояснений.\n\n${truncated}`
+  }
+  return `Use the language of the first user message. Summarize the following conversation into a concise title of at most ${MAX_TITLE_WORDS} words. Capture the overall topic, not just the latest turn. Output the title only, no quotes, no explanation.\n\nConversation:\n${truncated}`
 }
 
 /**
@@ -107,9 +114,11 @@ export async function generateThreadTitle(
       abortSignal,
     })
 
-    console.log('[ThreadTitle] Raw response:', JSON.stringify(text))
     const cleaned = cleanTitle(text)
-    console.log('[ThreadTitle] Cleaned title:', cleaned)
+    const first = firstUserText(transcript)
+    if (/[а-яё]/i.test(first) && !/[а-яё]/i.test(cleaned ?? '')) {
+      return first.split(/(?<=[?!.])\s/)[0].split(/\s+/).slice(0, MAX_TITLE_WORDS).join(' ').slice(0, 90)
+    }
     return cleaned
   } catch (error) {
     // Silently swallow abort errors — this is expected when the user sends a new message

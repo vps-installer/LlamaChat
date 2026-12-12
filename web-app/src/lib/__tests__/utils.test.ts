@@ -281,6 +281,12 @@ describe('formatDuration', () => {
 })
 
 describe('getModelDisplayName', () => {
+  it('repairs the old Hf metadata label without changing the model id', () => {
+    const model = { id: 'gemma-4-E4B_q4_0-it.gguf', displayName: 'Hf' } as Model
+    expect(getModelDisplayName(model)).toBe('gemma-4-E4B_q4_0-it')
+    expect(model.id).toBe('gemma-4-E4B_q4_0-it.gguf')
+  })
+
   it('returns displayName when it exists', () => {
     const model = {
       id: 'llama-3.2-1b-instruct-q4_k_m.gguf',
