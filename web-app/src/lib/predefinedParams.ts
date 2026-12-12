@@ -76,6 +76,15 @@ export const paramsSettings: Record<string, ParamDef> = {
     controllerType: 'checkbox',
     capability: 'core',
   },
+  seed: {
+    key: 'seed',
+    title: 'Seed',
+    description: 'Random seed for generation.',
+    value: 42,
+    controllerType: 'input',
+    controllerProps: { min: 0, step: 1 },
+    capability: 'core',
+  },
   max_context_tokens: {
     key: 'max_context_tokens',
     title: 'Max Context Tokens',
@@ -585,6 +594,7 @@ export const paramCategories: CategoryDef[] = [
       'grammar',
       'auto_compact',
       'max_context_tokens',
+      'seed',
       'ignore_eos',
       'thinking_budget_tokens',
     ],

@@ -1,3 +1,5 @@
+import { useAssistant } from '@/hooks/useAssistant'
+import { profilesForModel } from '@/lib/gemmaProfiles'
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useState, useRef, useMemo, useCallback, memo } from 'react'
 import {
@@ -69,7 +71,7 @@ const DropdownModelProvider = memo(function DropdownModelProvider({
     updateProvider,
   } = useModelProvider()
   const [displayModel, setDisplayModel] = useState<string>('')
-  const { updateCurrentThreadModel } = useThreads()
+  const { updateCurrentThreadModel, updateCurrentThreadAssistant, currentThreadId } = useThreads()
   const navigate = useNavigate()
   const { t } = useTranslation()
   const { favoriteModels } = useFavoriteModel()
@@ -399,7 +401,7 @@ const DropdownModelProvider = memo(function DropdownModelProvider({
   }, [filteredItems, providers, searchValue, favoriteModels])
 
   const handleSelect = useCallback(
-    async (searchableModel: SearchableModel) => {
+    async (searchableModel: SearchableModel, assistant?: Assistant) => {
       // Immediately update display to prevent double-click issues
       setDisplayModel(getModelDisplayName(searchableModel.model))
       setSearchValue('')
@@ -409,10 +411,15 @@ const DropdownModelProvider = memo(function DropdownModelProvider({
         searchableModel.provider.provider,
         searchableModel.model.id
       )
-      ;(onModelChange ?? updateCurrentThreadModel)({
+      const nextModel = {
         id: searchableModel.model.id,
         provider: searchableModel.provider.provider,
-      })
+      }
+      if (assistant && currentThreadId && !onModelChange) {
+        updateCurrentThreadAssistant(assistant, nextModel)
+      } else {
+        (onModelChange ?? updateCurrentThreadModel)(nextModel)
+      }
 
       // Store the selected model as last used
       setLastUsedModel(
@@ -453,6 +460,8 @@ const DropdownModelProvider = memo(function DropdownModelProvider({
     [
       selectModelProvider,
       updateCurrentThreadModel,
+      updateCurrentThreadAssistant,
+      currentThreadId,
       onModelChange,
       updateProvider,
       getProviderByName,
@@ -558,11 +567,10 @@ const DropdownModelProvider = memo(function DropdownModelProvider({
               {searchableItems.flatMap((item) => {
                 const id = item.model.id
                 if (item.provider.provider !== 'llamacpp' || !/gemma.*e4b/i.test(id)) return []
-                const labels = /q6/i.test(id) ? ['Precision Q6'] : /(?:qat|q4_0)(?![a-z0-9])/i.test(id) ? ['Fast', 'Direct'] : []
-                return labels.map(label => (
+                return profilesForModel(id).map(profile => (
                   <button
                     type="button"
-                    key={id + label}
+                    key={id + profile.id}
                     title={id}
                     className="rounded-md border px-2 py-1 text-xs hover:bg-secondary"
                     onClick={() => {
@@ -575,7 +583,7 @@ const DropdownModelProvider = memo(function DropdownModelProvider({
                             ...reasoning,
                             controller_props: {
                               ...reasoning.controller_props,
-                              value: label === 'Direct' ? 'off' : 'on',
+                              value: profile.thinking ? 'on' : 'off',
                             },
                           },
                         },
@@ -583,10 +591,13 @@ const DropdownModelProvider = memo(function DropdownModelProvider({
                       updateProvider('llamacpp', {
                         models: item.provider.models.map(m => m.id === id ? updated : m),
                       })
-                      void handleSelect({ ...item, model: updated })
+                      const state = useAssistant.getState()
+                      const assistant = state.assistants.find(a => a.id === profile.id)
+                      if (assistant && !onModelChange) state.setCurrentAssistant(assistant)
+                      void handleSelect({ ...item, model: updated }, assistant)
                     }}
                   >
-                    {label}
+                    {profile.name}
                   </button>
                 ))
               })}

@@ -86,7 +86,7 @@ describe('useAssistant - coverage', () => {
       result.current.setAssistants([defaultAssistant] as any)
     })
 
-    expect(result.current.currentAssistant?.id).toBe('jan')
+    expect(result.current.currentAssistant?.id).toBe(defaultAssistant.id)
   })
 
   it('setAssistants handles empty string last used ID', () => {
@@ -114,22 +114,21 @@ describe('useAssistant - coverage', () => {
       result.current.deleteAssistant('a2')
     })
 
-    expect(result.current.currentAssistant?.id).toBe('jan')
+    expect(result.current.currentAssistant?.id).toBe(defaultAssistant.id)
   })
 
-  it('should delete the default assistant and reset', () => {
+  it('keeps the built-in default when deletion is requested', () => {
     const { result } = renderHook(() => useAssistant())
 
     act(() => {
-      result.current.setDefaultAssistant('jan')
+      result.current.setDefaultAssistant(defaultAssistant.id)
     })
 
     act(() => {
-      result.current.deleteAssistant('jan')
+      result.current.deleteAssistant(defaultAssistant.id)
     })
 
-    // defaultAssistantId should reset
-    expect(result.current.assistants.find(a => a.id === 'jan')).toBeUndefined()
+    expect(result.current.assistants).toContain(defaultAssistant)
   })
 
   it('setCurrentAssistant switches even when a default assistant is set', () => {
@@ -169,18 +168,18 @@ describe('useAssistant - coverage', () => {
     })
 
     // Should be the same - no change
-    expect(result.current.currentAssistant?.id).toBe('jan')
+    expect(result.current.currentAssistant?.id).toBe(defaultAssistant.id)
   })
 
   it('setDefaultAssistant should set and persist', () => {
     const { result } = renderHook(() => useAssistant())
 
     act(() => {
-      result.current.setDefaultAssistant('jan')
+      result.current.setDefaultAssistant(defaultAssistant.id)
     })
 
-    expect(result.current.defaultAssistantId).toBe('jan')
-    expect(result.current.currentAssistant?.id).toBe('jan')
+    expect(result.current.defaultAssistantId).toBe(defaultAssistant.id)
+    expect(result.current.currentAssistant?.id).toBe(defaultAssistant.id)
   })
 
   it('setDefaultAssistant with non-existent ID', () => {
@@ -215,7 +214,7 @@ describe('useAssistant - coverage', () => {
       result.current.updateAssistant({ ...a2, name: 'Updated A2' } as any)
     })
 
-    // currentAssistant should still be jan
-    expect(result.current.currentAssistant?.id).toBe('jan')
+    // currentAssistant should still be the default
+    expect(result.current.currentAssistant?.id).toBe(defaultAssistant.id)
   })
 })

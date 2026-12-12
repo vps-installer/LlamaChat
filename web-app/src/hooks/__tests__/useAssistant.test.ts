@@ -89,7 +89,7 @@ describe('useAssistant', () => {
     })
 
     expect(result.current.assistants).toHaveLength(1)
-    expect(result.current.assistants[0].id).toBe('jan')
+    expect(result.current.assistants[0].id).toBe(defaultAssistant.id)
   })
 
   it('should set current assistant', () => {
@@ -144,19 +144,15 @@ describe('useAssistant', () => {
 
     expect(result.current.loading).toBe(false)
 
-    expect(result.current.assistants).toEqual(assistants)
-    expect(result.current.assistants).toHaveLength(2)
+    expect(result.current.assistants.slice(3)).toEqual(assistants)
+    expect(result.current.assistants).toHaveLength(5)
   })
 
   it('should maintain assistant structure', () => {
     const { result } = renderHook(() => useAssistant())
 
-    expect(result.current.currentAssistant.id).toBe('jan')
-    expect(result.current.currentAssistant.name).toBe('Jan')
-    expect(result.current.currentAssistant.avatar).toBe('👋')
-    expect(result.current.currentAssistant.instructions).toContain(
-      'Before engaging any tools, articulate your complete thought process in natural language'
-    )
+    expect(result.current.currentAssistant.name).toBe('Fast')
+    expect(result.current.currentAssistant.parameters.temperature).toBe(0.6)
     expect(typeof result.current.currentAssistant.created_at).toBe('number')
     expect(typeof result.current.currentAssistant.parameters).toBe('object')
   })
@@ -168,7 +164,7 @@ describe('useAssistant', () => {
       result.current.setAssistants([])
     })
 
-    expect(result.current.assistants).toEqual([])
+    expect(result.current.assistants.map(a => a.name)).toEqual(['Fast', 'Direct', 'Precision Q6'])
   })
 
   it('should update assistant in current assistant if it matches', () => {

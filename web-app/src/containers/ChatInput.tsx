@@ -1,3 +1,4 @@
+import { modelForProfile, profileFor, profileReasoning } from '@/lib/gemmaProfiles'
 import TextareaAutosize from 'react-textarea-autosize'
 import { cn, formatBytes } from '@/lib/utils'
 import { usePrompt } from '@/hooks/usePrompt'
@@ -307,6 +308,7 @@ const ChatInput = memo(function ChatInput({
   const createThread = useThreads((state) => state.createThread)
   const { 
     loading,
+    defaultAssistantId,
     currentAssistant,
     setCurrentAssistant,
     assistants
@@ -495,8 +497,7 @@ const ChatInput = memo(function ChatInput({
 
   useEffect(() => {
     setSelectedAssistantId(projectAssistantId || currentAssistant?.id || '')
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loading, projectAssistantId])
+  }, [loading, projectAssistantId, currentAssistant?.id])
 
   // Jan Browser Extension hook
   const {
@@ -555,6 +556,56 @@ const ChatInput = memo(function ChatInput({
     (state) => state.transferAttachments
   )
   const getProviderByName = useModelProvider((state) => state.getProviderByName)
+  const activeAssistant = currentThread
+    ? currentThread.assistants?.[0]
+    : assistants.find(a => a.id === selectedAssistantId)
+
+  // Apply a pinned default once on entering a new chat. A later manual
+  // model selection must stay in the user's control.
+  const appliedDefault = useRef<string | undefined>(undefined)
+  useEffect(() => {
+    if (currentThread || loading || !selectedModel) {
+      appliedDefault.current = undefined
+      return
+    }
+    const pinned = profileFor(projectAssistantId || defaultAssistantId)
+    if (!pinned || appliedDefault.current === pinned.id) return
+    appliedDefault.current = pinned.id
+    const target = modelForProfile(pinned.id, getProviderByName('llamacpp')?.models ?? [], selectedModel.id)
+    if (target) {
+      setSelectedAssistantId(pinned.id)
+      if (selectedProvider !== 'llamacpp' || selectedModel.id !== target.id)
+        selectModelProvider('llamacpp', target.id)
+    } else {
+      setSelectedAssistantId('')
+      toast.error(`Import Gemma 4 E4B · ${pinned.quant}`)
+    }
+  }, [currentThread, loading, selectedModel, selectedProvider, defaultAssistantId,
+      projectAssistantId, getProviderByName, selectModelProvider])
+
+  const chooseAssistant = (assistant?: Assistant) => {
+    const profile = profileFor(assistant?.id)
+    let target: ThreadModel | undefined
+    if (profile) {
+      const models = getProviderByName('llamacpp')?.models ?? []
+      const model = modelForProfile(profile.id, models, selectedModel?.id)
+      if (!model) {
+        toast.error(`Import Gemma 4 E4B · ${profile.quant}`)
+        return
+      }
+      target = { provider: 'llamacpp', id: model.id }
+      selectModelProvider(target.provider, target.id)
+    }
+    if (currentThread) {
+      updateCurrentThreadAssistant(assistant as Assistant, target)
+    } else {
+      setSelectedAssistantId(assistant?.id ?? '')
+    }
+  }
+  const chooseAssistantId = (id: string) => {
+    if (!currentThread) chooseAssistant(assistants.find(a => a.id === id))
+  }
+
 
   const ingestingDocs = attachments.some(
     (a) => a.type === 'document' && a.processing
@@ -2414,8 +2465,8 @@ const ChatInput = memo(function ChatInput({
                   assistants={assistants}
                   currentThread={currentThread}
                   selectedAssistantId={selectedAssistantId}
-                  setSelectedAssistantId={setSelectedAssistantId}
-                  updateCurrentThreadAssistant={updateCurrentThreadAssistant}
+                  setSelectedAssistantId={chooseAssistantId}
+                  updateCurrentThreadAssistant={chooseAssistant}
                 />
                 <SamplerPopover
                   providerId={selectedProvider}
@@ -2424,8 +2475,8 @@ const ChatInput = memo(function ChatInput({
                     assistants,
                     currentThread,
                     selectedAssistantId,
-                    setSelectedAssistantId,
-                    updateCurrentThreadAssistant,
+                    setSelectedAssistantId: chooseAssistantId,
+                    updateCurrentThreadAssistant: chooseAssistant,
                   }}
                 />
                 {showToolControls && hasJanBrowserMCPConfig && modelSupportsBrowser && (
@@ -2623,7 +2674,9 @@ const ChatInput = memo(function ChatInput({
                     // (budget resolved against live n_ctx). Cloud providers size
                     // their own budget dynamically, so on/off/auto is enough.
                     const showThinkingBudget = selectedProvider === 'llamacpp'
-                    const reasoningValue =
+                    const profileMode = showThinkingBudget && /gemma.*e4b/i.test(selectedModel?.id ?? '')
+                      ? profileReasoning(activeAssistant) : undefined
+                    const reasoningValue = profileMode ??
                       (selectedModel?.settings?.reasoning?.controller_props
                         ?.value as 'auto' | 'on' | 'off' | undefined) ?? 'auto'
                     const updateModelSetting = (
@@ -2780,13 +2833,20 @@ const ChatInput = memo(function ChatInput({
                     const gemmaId = selectedModel?.id ?? ''
                     const gemma = showThinkingBudget && /gemma.*e4b/i.test(gemmaId)
                     const profile = /q6/i.test(gemmaId) ? 'Precision Q6' : 'Fast'
-                    const setReasoning = (value: 'auto' | 'on' | 'off') =>
-                      updateModelSetting(
-                        'reasoning',
-                        'Reasoning',
-                        'dropdown',
-                        value
-                      )
+                    const setReasoning = (value: 'auto' | 'on' | 'off') => {
+                      if (profileMode && activeAssistant) {
+                        const parameters: Record<string, unknown> = {
+                          ...activeAssistant.parameters, profile_reasoning: value,
+                        }
+                        if (value !== 'off' && parameters.thinking_budget_tokens === 0)
+                          delete parameters.thinking_budget_tokens
+                        const updated = { ...activeAssistant, parameters }
+                        if (currentThread) updateCurrentThreadAssistant(updated)
+                        else useAssistant.getState().updateAssistant(updated)
+                        return
+                      }
+                      updateModelSetting('reasoning', 'Reasoning', 'dropdown', value)
+                    }
                     const label =
                       reasoningValue === 'on'
                         ? 'On'
@@ -2878,7 +2938,7 @@ const ChatInput = memo(function ChatInput({
                               </span>
                             )}
                           </DropdownMenuItem>
-                          {showThinkingBudget && (
+                          {showThinkingBudget && reasoningValue !== 'off' && (
                             <>
                               <DropdownMenuSeparator />
                               <DropdownMenuSub>

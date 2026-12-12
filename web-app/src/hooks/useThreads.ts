@@ -35,7 +35,7 @@ type ThreadState = {
   ) => Promise<Thread>
   updateCurrentThreadModel: (model: ThreadModel) => void
   getFilteredThreads: (searchTerm: string) => Thread[]
-  updateCurrentThreadAssistant: (assistant: Assistant) => void
+  updateCurrentThreadAssistant: (assistant: Assistant, selected?: ThreadModel) => void
   updateThreadTimestamp: (threadId: string) => void
   updateThread: (threadId: string, updates: Partial<Thread>) => void
   deleteAllThreadsByProject: (projectId: string) => void
@@ -392,7 +392,7 @@ export const useThreads = create<ThreadState>()((set, get) => ({
         return createdThread
       })
   },
-  updateCurrentThreadAssistant: (assistant) => {
+  updateCurrentThreadAssistant: (assistant, selected) => {
     set((state) => {
       if (!state.currentThreadId) return { ...state }
       const currentThread = state.getCurrentThread()
@@ -401,15 +401,17 @@ export const useThreads = create<ThreadState>()((set, get) => ({
           .threads()
           .updateThread({
             ...currentThread,
-            assistants: assistant ? [{ ...assistant, model: currentThread.model }] : [],
+            ...(selected ? { model: selected } : {}),
+            assistants: assistant ? [{ ...assistant, model: selected ?? currentThread.model }] : [],
           })
       return {
         threads: {
           ...state.threads,
           [state.currentThreadId as string]: {
             ...state.threads[state.currentThreadId as string],
+            ...(selected ? { model: selected } : {}),
             assistants: assistant
-              ? [{ ...assistant, model: currentThread?.model }]
+              ? [{ ...assistant, model: selected ?? currentThread?.model }]
               : [],
             updated: Date.now() / 1000,
           },

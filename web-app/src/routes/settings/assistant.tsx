@@ -1,3 +1,4 @@
+import { profileFor } from '@/lib/gemmaProfiles'
 import { createFileRoute } from '@tanstack/react-router'
 import { route } from '@/constants/routes'
 import { useState } from 'react'
@@ -181,6 +182,7 @@ function AssistantContent() {
                     >
                       <IconPencil className="text-muted-foreground size-4" />
                     </Button>
+                    {!profileFor(assistant.id) && (
                     <Button
                       variant="ghost"
                       size="icon-xs"
@@ -189,6 +191,7 @@ function AssistantContent() {
                     >
                       <IconTrash className="text-destructive size-4" />
                     </Button>
+                    )}
                   </div>
                 </div>
               ))}

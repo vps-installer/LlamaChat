@@ -1,3 +1,4 @@
+import { profileReasoning } from '@/lib/gemmaProfiles'
 import { type UIMessage } from '@ai-sdk/react'
 import {
   convertToModelMessages,
@@ -931,17 +932,21 @@ export class CustomChatTransport implements ChatTransport<UIMessage> {
   // (model-only / "None") uses no assistant params — matching the switcher.
   // Only off-thread (no threadId / thread not yet in store) do we fall back to
   // the global current assistant.
-  private getActiveInferenceParams(): Record<string, unknown> {
+  private activeAssistant() {
     const thread = this.threadId
       ? useThreads.getState().threads[this.threadId]
       : undefined
     if (thread) {
       const threadAssistant = thread.assistants?.[0]
-      return threadAssistant && threadAssistant.id !== 'model-only'
-        ? (threadAssistant.parameters ?? {})
-        : {}
+      return threadAssistant?.id === 'model-only' ? undefined : threadAssistant
     }
-    return useAssistant.getState().currentAssistant?.parameters ?? {}
+    return useAssistant.getState().currentAssistant
+  }
+
+  private getActiveInferenceParams(): Record<string, unknown> {
+    const params = { ...this.activeAssistant()?.parameters }
+    delete params.profile_reasoning
+    return params
   }
 
   setOnTokenUsage(callback: TokenUsageCallback | undefined) {
@@ -1360,9 +1365,10 @@ export class CustomChatTransport implements ChatTransport<UIMessage> {
 
       const inferenceParams = this.getActiveInferenceParams()
 
+      const profileMode = gemmaProfile ? profileReasoning(this.activeAssistant()) : undefined
       const reasoningParams = buildLlamacppReasoningParams(
         effectiveProviderName,
-        (selectedModel?.settings?.reasoning?.controller_props?.value ?? (gemmaProfile ? 'on' : undefined)) as
+        (profileMode ?? selectedModel?.settings?.reasoning?.controller_props?.value ?? (gemmaProfile ? 'on' : undefined)) as
           | 'auto'
           | 'on'
           | 'off'
@@ -1406,6 +1412,7 @@ export class CustomChatTransport implements ChatTransport<UIMessage> {
         ...modelSamplingDefaults,
         ...(inferenceParams ?? {}),
         ...reasoningParams,
+        ...(profileMode === 'off' ? { thinking_budget_tokens: 0 } : {}),
       }
       // This only strips the raw-body injection. The output cap still reaches
       // these providers through streamText's maxOutputTokens, which lets each

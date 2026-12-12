@@ -1,3 +1,4 @@
+import { builtInAssistants, profileFor, withProfiles } from '@/lib/gemmaProfiles'
 import { getServiceHub } from '@/hooks/useServiceHub'
 import { Assistant as CoreAssistant } from '@janhq/core'
 import { create } from 'zustand'
@@ -27,7 +28,7 @@ const setLastUsedAssistantId = (assistantId: string) => {
   }
 }
 
-export const defaultAssistant: Assistant = {
+const legacyJan: Assistant = {
   id: 'jan',
   name: 'Jan',
   created_at: 1747029866.542,
@@ -54,6 +55,8 @@ You have tools to search for and access real-time, up-to-date data. Use them. Se
 
 Current date: {{current_date}}`,
 }
+
+export const defaultAssistant = builtInAssistants[0]
 
 const getLastUsedAssistantId = (assistants: Assistant[]): string => {
   let lastUsedId
@@ -103,7 +106,7 @@ const setDefaultAssistantId = (assistantId: string) => {
 // Platform-aware initial state
 const getInitialAssistantState = () => {
   return {
-    assistants: [defaultAssistant],
+    assistants: builtInAssistants,
     currentAssistant: defaultAssistant,
     defaultAssistantId: '',
     loading: true,
@@ -142,6 +145,7 @@ export const useAssistant = create<AssistantState>((set, get) => ({
       })
   },
   deleteAssistant: (id) => {
+    if (profileFor(id)) return
     const state = get()
     getServiceHub()
       .assistants()
@@ -192,9 +196,12 @@ export const useAssistant = create<AssistantState>((set, get) => ({
   setAssistants: (assistants) => {
     if (assistants) {
       assistants.forEach((a) => (a.id = a.id?.toString())) // new String("id") !== "id"
+      assistants = withProfiles(assistants, legacyJan)
       const lastUsedId = getLastUsedAssistantId(assistants)
       const lastUsedAssist = assistants.find((a) => a.id === lastUsedId)
-      const defaultAssistantId = getDefaultAssistantId() || ''
+      const stored = getDefaultAssistantId() || ''
+      const defaultAssistantId = stored === 'jan' && !assistants.some(a => a.id === stored)
+        ? builtInAssistants[0].id : stored
       const defaultAssistant = assistants.find((a) => a.id === defaultAssistantId)
       set({
         assistants,
