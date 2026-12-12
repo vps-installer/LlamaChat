@@ -3,15 +3,9 @@ on:
   workflow_dispatch:
   push:
     branches: [llamachat]
+    # Batch application changes. Update this marker once per installer.
     paths:
-      - '.github/workflows/llamachat-build-windows.yml'
-      - 'src-tauri/**'
-      - 'web-app/**'
-      - 'core/**'
-      - 'extensions/**'
-      - 'package.json'
-      - 'yarn.lock'
-      - 'Makefile'
+      - '.github/windows-build.txt'
 permissions:
   contents: read
 concurrency:
