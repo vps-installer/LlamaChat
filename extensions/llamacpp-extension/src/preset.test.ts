@@ -504,6 +504,29 @@ describe('generatePreset kv-unified', () => {
   })
 })
 
+describe('LlamaChat Windows profiles', () => {
+  it('uses the single-slot Vulkan settings for Gemma E4B', async () => {
+    setupModel('gemma-4-E4B-it-Q6_K', {})
+    const settings = (await import('../settings.json')).default
+    const config = Object.fromEntries(settings.map(s => [s.key, s.controllerProps.value]))
+    await generatePreset('/p', '/jan', config as any)
+    const ini = writtenFiles['/p/router.preset.ini']
+    for (const setting of ['ctx-size = 8192', 'threads = 2', 'parallel = 1',
+      'flash-attn = off', 'cache-ram = 0', 'n-gpu-layers = 99']) {
+      expect(ini).toContain(setting)
+    }
+  })
+
+  it('preserves explicit CPU mode and leaves other models alone', async () => {
+    setupModel('Gemma-4-E4B-QAT', { n_gpu_layers: 0 })
+    setupModel('AnotherModel', {})
+    await generatePreset('/p', '/jan', { fit: false } as any)
+    const ini = writtenFiles['/p/router.preset.ini']
+    expect(ini).toContain('n-gpu-layers = 0')
+    expect(ini).not.toContain('n-gpu-layers = 99')
+  })
+})
+
 describe('generatePreset ctx-size default', () => {
   it('emits ctx-size = 8192 in [*] when fit is off and no ctx_size is set', async () => {
     setupModel('llama', {})

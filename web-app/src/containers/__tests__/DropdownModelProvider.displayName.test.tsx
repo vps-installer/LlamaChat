@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { render, screen, cleanup } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import DropdownModelProvider from '../DropdownModelProvider'
 import { getModelDisplayName } from '@/lib/utils'
@@ -161,6 +161,34 @@ describe('DropdownModelProvider - Display Name Integration', () => {
 
   afterEach(() => {
     cleanup()
+  })
+
+  it.each([
+    ['Fast', 'Gemma-4-E4B-QAT', 'on'],
+    ['Direct', 'Gemma-4-E4B-QAT', 'off'],
+    ['Precision Q6', 'gemma-4-E4B-it-Q6_K', 'on'],
+  ])('selects %s on its physical GGUF', (label, id, value) => {
+    const models = ['Gemma-4-E4B-QAT', 'gemma-4-E4B-it-Q6_K'].map(id => ({
+      id, capabilities: ['completion'],
+    }))
+    const provider = { ...mockProviders[0], models }
+    const select = vi.fn()
+    const update = vi.fn()
+    vi.mocked(useModelProvider).mockReturnValue({
+      providers: [provider],
+      selectedProvider: 'llamacpp',
+      selectedModel: models[0],
+      getProviderByName: () => provider,
+      selectModelProvider: select,
+      getModelBy: (id: string) => models.find(m => m.id === id),
+      updateProvider: update,
+    } as MockHookReturn)
+    render(<DropdownModelProvider />)
+    fireEvent.click(screen.getByRole('button', { name: label }))
+    expect(select).toHaveBeenCalledWith('llamacpp', id)
+    const saved = update.mock.calls.at(-1)?.[1].models
+    expect(saved).toHaveLength(2)
+    expect(saved.find((m: Model) => m.id === id).settings.reasoning.controller_props.value).toBe(value)
   })
 
   it('should display custom model name in the trigger button', () => {

@@ -5,6 +5,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
+import { modelSettings } from '@/lib/predefined'
 import { useModelProvider } from '@/hooks/useModelProvider'
 import { cn, getProviderTitle, getModelDisplayName } from '@/lib/utils'
 import { highlightFzfMatch } from '@/utils/highlight'
@@ -551,6 +552,46 @@ const DropdownModelProvider = memo(function DropdownModelProvider({
               </div>
             )}
           </div>
+
+          {!searchValue && (
+            <div className="flex flex-wrap gap-1 px-2">
+              {searchableItems.flatMap((item) => {
+                const id = item.model.id
+                if (item.provider.provider !== 'llamacpp' || !/gemma.*e4b/i.test(id)) return []
+                const labels = /q6/i.test(id) ? ['Precision Q6'] : /qat/i.test(id) ? ['Fast', 'Direct'] : []
+                return labels.map(label => (
+                  <button
+                    type="button"
+                    key={id + label}
+                    title={id}
+                    className="rounded-md border px-2 py-1 text-xs hover:bg-secondary"
+                    onClick={() => {
+                      const reasoning = item.model.settings?.reasoning ?? modelSettings.reasoning
+                      const updated = {
+                        ...item.model,
+                        settings: {
+                          ...item.model.settings,
+                          reasoning: {
+                            ...reasoning,
+                            controller_props: {
+                              ...reasoning.controller_props,
+                              value: label === 'Direct' ? 'off' : 'on',
+                            },
+                          },
+                        },
+                      } as Model
+                      updateProvider('llamacpp', {
+                        models: item.provider.models.map(m => m.id === id ? updated : m),
+                      })
+                      void handleSelect({ ...item, model: updated })
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))
+              })}
+            </div>
+          )}
 
           {/* Model list */}
           <div className="max-h-80 overflow-y-auto">

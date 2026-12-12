@@ -523,7 +523,7 @@ function General() {
                 description={t('settings:general.releaseNotesDesc')}
                 actions={
                   <a
-                    href="https://github.com/janhq/jan/releases"
+                    href="https://github.com/vps-installer/LlamaChat/releases"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -543,7 +543,7 @@ function General() {
                 description={t('settings:general.githubDesc')}
                 actions={
                   <a
-                    href="https://github.com/janhq/jan"
+                    href="https://github.com/vps-installer/LlamaChat"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -579,7 +579,7 @@ function General() {
                 description={t('settings:general.reportAnIssueDesc')}
                 actions={
                   <a
-                    href="https://github.com/janhq/jan/issues/new"
+                    href="https://github.com/vps-installer/LlamaChat/issues/new"
                     target="_blank"
                   >
                     <div className="flex items-center gap-1">

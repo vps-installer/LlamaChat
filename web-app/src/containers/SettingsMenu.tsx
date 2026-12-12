@@ -244,7 +244,7 @@ const SettingsMenu = () => {
       <div className="h-full w-58 shrink-0 px-1.5 flex overflow-auto">
         <div className="flex flex-col gap-1 w-full font-medium">
           {/* Core settings */}
-          {coreSettings.map((menu) => (
+          {coreSettings.filter(m => !IS_WINDOWS || !['common:privacy', 'common:web_search'].includes(m.title)).map((menu) => (
             <div key={menu.title}>
               <Link
                 to={menu.route}
@@ -267,7 +267,7 @@ const SettingsMenu = () => {
               </span>
             </span>
             <div className="mt-1 flex flex-col gap-1">
-              {integrationSettings.map((menu) => (
+              {integrationSettings.filter(m => !IS_WINDOWS || m.title !== 'common:claude_code').map((menu) => (
                 <Link
                   key={menu.title}
                   to={menu.route}
@@ -286,11 +286,11 @@ const SettingsMenu = () => {
               <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 {t('common:modelProviders')}
               </span>
-              <AddProviderDialog onCreateProvider={createProvider}>
+              {!IS_WINDOWS && <AddProviderDialog onCreateProvider={createProvider}>
                 <Button variant="ghost" size="icon-xs">
                   <IconPlus size={12} />
                 </Button>
-              </AddProviderDialog>
+              </AddProviderDialog>}
             </div>
             <div className="mt-1 flex flex-col gap-0.5">
               {activeLocalProviders.length > 0 && (

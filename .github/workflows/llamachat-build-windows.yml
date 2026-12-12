@@ -108,7 +108,31 @@ jobs:
       - name: Build desktop installer
         shell: bash
         run: yarn build
+      - name: Verify Windows package
+        shell: pwsh
+        run: |
+          $setup = @(Get-ChildItem src-tauri/target/release/bundle/nsis/*.exe)
+          if ($setup.Count -ne 1) { throw "Expected one NSIS installer" }
+          Get-FileHash $setup[0].FullName -Algorithm SHA256 | Format-List
+          $dest = Join-Path $env:RUNNER_TEMP LlamaChatSmoke
+          $install = Start-Process -FilePath $setup[0].FullName -ArgumentList "/S /D=$dest" -PassThru
+          if (-not $install.WaitForExit(120000) -or $install.ExitCode -ne 0) { throw "NSIS installation failed" }
+          foreach ($file in 'LlamaChat.exe','resources/bin/jan-llama-worker.exe','resources/bin/ggml-vulkan.dll','resources/bin/ggml-base.dll','resources/bin/ggml.dll') {
+            if (!(Test-Path (Join-Path $dest $file))) { throw "Missing installed file $file" }
+          }
+          $app = Start-Process -FilePath "$dest/LlamaChat.exe" -PassThru
+          try {
+            Start-Sleep -Seconds 20
+            $app.Refresh()
+            if ($app.HasExited) { throw "Application exited early" }
+            Write-Host "LlamaChat process running. Window title: $($app.MainWindowTitle)"
+            Get-Process -Name jan-llama-worker -ErrorAction SilentlyContinue | Select-Object Name,Id
+            if (Get-Process -Name llama-server -ErrorAction SilentlyContinue) { throw "Unexpected external llama-server" }
+          } finally {
+            if (!$app.HasExited) { Stop-Process -Id $app.Id -Force }
+          }
       - name: Upload installer
+        if: always() && hashFiles('src-tauri/target/release/bundle/nsis/*.exe') != ''
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: windows-x64-vulkan-installer

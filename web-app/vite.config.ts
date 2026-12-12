@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
 import { TanStackRouterVite } from '@tanstack/router-plugin/vite'
 import { nodePolyfills } from 'vite-plugin-node-polyfills'
-import packageJson from './package.json'
+import packageJson from '../src-tauri/tauri.conf.json'
 const host = process.env.TAURI_DEV_HOST
 
 // Plugin to inject GA scripts in HTML
@@ -59,7 +59,7 @@ export default defineConfig(({ mode }) => {
       nodePolyfills({
         include: ['path'],
       }),
-      injectGoogleAnalytics(env.GA_MEASUREMENT_ID),
+      injectGoogleAnalytics(),
     ],
     resolve: {
       alias: {
@@ -111,9 +111,9 @@ export default defineConfig(({ mode }) => {
 
       VERSION: JSON.stringify(packageJson.version),
 
-      POSTHOG_KEY: JSON.stringify(env.POSTHOG_KEY),
-      POSTHOG_HOST: JSON.stringify(env.POSTHOG_HOST),
-      GA_MEASUREMENT_ID: JSON.stringify(env.GA_MEASUREMENT_ID),
+      POSTHOG_KEY: JSON.stringify(''),
+      POSTHOG_HOST: JSON.stringify(''),
+      GA_MEASUREMENT_ID: JSON.stringify(''),
       MODEL_CATALOG_URL: JSON.stringify(
         'https://raw.githubusercontent.com/janhq/model-catalog/main/model_catalog_v2.json'
       ),
@@ -121,7 +121,7 @@ export default defineConfig(({ mode }) => {
         'https://raw.githubusercontent.com/janhq/model-catalog/main/latest_jan_model.json'
       ),
       AUTO_UPDATER_DISABLED: JSON.stringify(
-        env.AUTO_UPDATER_DISABLED === 'true'
+        true
       ),
       UPDATE_CHECK_INTERVAL_MS: JSON.stringify(
         Number(env.UPDATE_CHECK_INTERVAL_MS) || 60 * 60 * 1000
