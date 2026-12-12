@@ -84,13 +84,6 @@ tauri-app = [
     "tauri-plugin-websearch/tauri",
     "tauri-plugin-agent-tools/tauri",
 ]
-mobile = [
-    "tauri/protocol-asset",
-    "tauri/test",
-    "tauri/wry",
-    "dep:sqlx",
-    "tauri-app",
-]
 test-tauri = [
     "tauri-app",
     "tauri/wry",
