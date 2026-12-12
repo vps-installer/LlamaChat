@@ -37,18 +37,70 @@ jobs:
         uses: ./.github/actions/setup-engine-toolchain
         with:
           variant: vulkan
+      - name: Fingerprint compiler and SDK
+        id: toolchain
+        shell: pwsh
+        run: |
+          $parts = @(
+            (rustc -vV | Out-String)
+            (clang --version | Out-String)
+            (cmake --version | Out-String)
+            (glslc --version | Out-String)
+            $env:ImageVersion
+          )
+          $bytes = [Text.Encoding]::UTF8.GetBytes(($parts -join "\n"))
+          $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
+          "id=$hash" >> $env:GITHUB_OUTPUT
+      - name: Cache Yarn packages
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.yarn/berry/cache
+          key: yarn-windows-${{ hashFiles('yarn.lock', 'src-tauri/plugins/yarn.lock', '.yarnrc.yml', 'src-tauri/plugins/.yarnrc.yml') }}
+      - name: Cache Cargo dependencies and desktop build
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            src-tauri/target/release/deps
+            src-tauri/target/release/build
+            src-tauri/target/release/.fingerprint
+          key: cargo-desktop-windows-2022-${{ steps.toolchain.outputs.id }}-${{ hashFiles('**/Cargo.lock', '**/Cargo.toml', 'rust-toolchain.toml') }}-${{ github.sha }}
+          restore-keys: |
+            cargo-desktop-windows-2022-${{ steps.toolchain.outputs.id }}-${{ hashFiles('**/Cargo.lock', '**/Cargo.toml', 'rust-toolchain.toml') }}-
+      - name: Restore bundled Vulkan engine
+        id: engine
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: |
+            src-tauri/resources/bin/jan-llama-worker.exe
+            src-tauri/resources/bin/ggml*.dll
+          key: bundled-engine-windows-2022-vulkan-${{ steps.toolchain.outputs.id }}-${{ hashFiles('src-tauri/plugins/tauri-plugin-llamacpp/**', 'src-tauri/plugins/tauri-plugin-hardware/**', 'src-tauri/utils/**', 'src-tauri/**/Cargo.lock', 'src-tauri/**/Cargo.toml', 'src-tauri/build-utils/**', 'Makefile', 'rust-toolchain.toml', '.github/actions/setup-engine-toolchain/action.yml') }}
       - name: Configure unsigned NSIS build
         shell: pwsh
         run: |
           node -e "const fs=require('fs');const p='src-tauri/tauri.windows.conf.json';const c=JSON.parse(fs.readFileSync(p));c.bundle.targets=['nsis'];delete c.bundle.windows.signCommand;fs.writeFileSync(p,JSON.stringify(c,null,2));"
           node -e "const fs=require('fs');const p='src-tauri/tauri.conf.json';const c=JSON.parse(fs.readFileSync(p));c.bundle.createUpdaterArtifacts=false;fs.writeFileSync(p,JSON.stringify(c,null,2));"
-      - name: Build desktop and bundled engine
+      - name: Build JavaScript dependencies
         shell: bash
-        run: make build
+        run: make install-and-build
+      - name: Build or verify bundled engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ steps.engine.outputs.cache-hit }}" != "true" ]] || [[ ! -s src-tauri/resources/bin/jan-llama-worker.exe ]] || [[ ! -s src-tauri/resources/bin/ggml-vulkan.dll ]] || [[ ! -s src-tauri/resources/bin/ggml.dll ]] || [[ ! -s src-tauri/resources/bin/ggml-base.dll ]]; then
+            make build-engine
+          else
+            echo "Reusing exact-match Vulkan engine"
+          fi
         env:
           JAN_ENGINE_VARIANT: vulkan
           JAN_ENGINE_REQUIRE_SIGNING: '0'
           JAN_ENGINE_BUILD_DIR: 'C:\jan-engine'
+      - name: Build desktop installer
+        shell: bash
+        run: yarn build
       - name: Upload installer
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
