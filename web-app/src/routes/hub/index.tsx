@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { HuggingFaceHub } from './-HuggingFaceHub'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { route } from '@/constants/routes'
@@ -98,7 +99,7 @@ function getQuantTier(modelId: string): QuantTier | null {
 }
 
 export const Route = createFileRoute(route.hub.index as any)({
-  component: HubContent,
+  component: () => MODEL_CATALOG_URL ? <HubContent /> : <HuggingFaceHub />,
   validateSearch: (search: Record<string, unknown>): SearchParams => ({
     repo: search.repo as SearchParams['repo'],
   }),

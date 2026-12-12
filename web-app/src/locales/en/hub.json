@@ -15,5 +15,11 @@
   "downloadModel": "Download model",
   "tools": "Tools",
   "searchPlaceholder": "Hugging Face · owner/repository or URL",
-  "resumeUnavailable": "Cannot resume this download. Please start it again."
+  "resumeUnavailable": "Cannot resume this download. Please start it again.",
+  "ggufSearch": "Search GGUF models or paste a Hugging Face URL",
+  "openOrSearch": "Search / Open",
+  "ggufHint": "Select a repository to see its GGUF files.",
+  "sortModels": "Sort models",
+  "catalogUnavailable": "Could not load models from Hugging Face. Check your connection and try again. You can also import a local GGUF in Settings → Llama.cpp.",
+  "retryCatalog": "Retry"
 }

@@ -68,25 +68,31 @@ function HubModelDetailContent() {
     fetchSources()
   }, [fetchSources])
 
-  const fetchRepo = useCallback(async () => {
-    const repoInfo = await serviceHub
-      .models()
-      .fetchHuggingFaceRepo(search.repo || modelId, huggingfaceToken)
-    if (repoInfo) {
-      const repoDetail = serviceHub
-        .models()
-        .convertHfRepoToCatalogModel(repoInfo)
-      setRepoData(repoDetail || undefined)
-    }
-  }, [serviceHub, modelId, search, huggingfaceToken])
+  const repoId = search.repo || modelId
+  const [loadedRepo, setLoadedRepo] = useState<string>()
 
   useEffect(() => {
-    fetchRepo()
-  }, [modelId, fetchRepo])
-  // Find the model data from sources
+    let current = true
+    const models = serviceHub.models()
+    async function fetchRepo() {
+      try {
+        const repo = await models.fetchHuggingFaceRepo(repoId, huggingfaceToken)
+        if (current) setRepoData(repo ? models.convertHfRepoToCatalogModel(repo) : undefined)
+      } catch {
+        if (current) setRepoData(undefined)
+      } finally {
+        if (current) setLoadedRepo(repoId)
+      }
+    }
+    void fetchRepo()
+    return () => { current = false }
+  }, [serviceHub, repoId, huggingfaceToken])
+
   const modelData = useMemo(() => {
-    return sources.find((model) => model.model_name === modelId) ?? repoData
-  }, [sources, modelId, repoData])
+    if (search.repo) return loadedRepo === repoId ? repoData : undefined
+    return sources.find((model) => model.model_name === modelId)
+      ?? (loadedRepo === repoId ? repoData : undefined)
+  }, [sources, modelId, search.repo, loadedRepo, repoId, repoData])
 
   // Speculative draft companions are paired with a real quant at download
   // time, not standalone models — keep them out of the selectable variant list.
@@ -212,7 +218,9 @@ function HubModelDetailContent() {
         </Button>
         </HeaderPage>
         <div className="flex-1 flex items-center justify-center">
-          <p className="text-muted-foreground">Model not found</p>
+          <p role="status" className="text-muted-foreground">
+            {loadedRepo !== repoId ? t('hub:loadingModels') : t('hub:noModels')}
+          </p>
         </div>
       </div>
     )

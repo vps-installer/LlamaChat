@@ -13,5 +13,11 @@
   "useModel": "Использовать эту модель",
   "downloadModel": "Загрузить модель",
   "tools": "Инструменты",
-  "searchPlaceholder": "Hugging Face · автор/репозиторий или URL"
+  "searchPlaceholder": "Hugging Face · автор/репозиторий или URL",
+  "ggufSearch": "Название GGUF-модели или ссылка Hugging Face",
+  "openOrSearch": "Найти / Открыть",
+  "ggufHint": "Выберите репозиторий, чтобы увидеть его файлы GGUF.",
+  "sortModels": "Сортировка моделей",
+  "catalogUnavailable": "Не удалось загрузить список моделей Hugging Face. Проверьте подключение и повторите попытку. Локальный GGUF можно импортировать в настройках Llama.cpp.",
+  "retryCatalog": "Повторить"
 }
