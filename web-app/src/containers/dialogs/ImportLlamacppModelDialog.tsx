@@ -154,7 +154,6 @@ export const ImportLlamacppModelDialog = ({
   const serviceHub = useServiceHub()
   const [open, setOpen] = useState(false)
   const { i18n } = useTranslation()
-  const label = (key: string) => i18n.t('providers:gguf.' + key)
   const [importing, setImporting] = useState(false)
   const [isMultimodal, setIsMultimodal] = useState(false)
   const [modelFile, setModelFile] = useState<string | null>(null)
@@ -487,10 +486,10 @@ export const ImportLlamacppModelDialog = ({
       >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            {label('title')}
+            {i18n.t('providers:gguf.title')}
           </DialogTitle>
           <DialogDescription>
-            {label('desc')}
+            {i18n.t('providers:gguf.desc')}
           </DialogDescription>
         </DialogHeader>
 
@@ -501,9 +500,9 @@ export const ImportLlamacppModelDialog = ({
                 <IconSparkles size={20} className="text-muted-foreground" />
               </div>
               <div className="flex-1">
-                <h3 className="font-medium">{label('multi')}</h3>
+                <h3 className="font-medium">{i18n.t('providers:gguf.multi')}</h3>
                 <p className="text-sm text-muted-foreground leading-normal">
-                  {label('multiHelp')}
+                  {i18n.t('providers:gguf.multiHelp')}
                 </p>
               </div>
               <Switch
@@ -530,9 +529,9 @@ export const ImportLlamacppModelDialog = ({
                 <IconBolt size={20} className="text-muted-foreground" />
               </div>
               <div className="flex-1">
-                <h3 className="font-medium">{label('draft')}</h3>
+                <h3 className="font-medium">{i18n.t('providers:gguf.draft')}</h3>
                 <p className="text-sm text-muted-foreground leading-normal">
-                  {label('draftHelp')}
+                  {i18n.t('providers:gguf.draftHelp')}
                 </p>
               </div>
               <Switch
@@ -557,7 +556,7 @@ export const ImportLlamacppModelDialog = ({
             <div className=" rounded-lg p-3">
               <div className="flex items-center gap-2">
                 <span className="text-sm font-medium text-muted-foreground">
-                  {label('filename')}
+                  {i18n.t('providers:gguf.filename')}
                 </span>
               </div>
               <p className="text-sm font-mono mt-1">
@@ -572,10 +571,10 @@ export const ImportLlamacppModelDialog = ({
             <div className="border  rounded-lg p-4 space-y-3">
               <div className="flex items-center gap-2">
                 <h3 className="font-medium">
-                  {label('file')}
+                  {i18n.t('providers:gguf.file')}
                 </h3>
                 <span className="text-xs bg-secondary px-2 py-1 rounded-sm">
-                  {label('required')}
+                  {i18n.t('providers:gguf.required')}
                 </span>
               </div>
 
@@ -607,7 +606,7 @@ export const ImportLlamacppModelDialog = ({
                         onClick={() => handleFileSelect('model')}
                         disabled={importing || isValidating}
                       >
-                        {label('change')}
+                        {i18n.t('providers:gguf.change')}
                       </Button>
                     </div>
                   </div>
@@ -670,7 +669,7 @@ export const ImportLlamacppModelDialog = ({
                   disabled={importing}
                   className="w-full h-12 border border-dashed text-muted-foreground"
                 >
-                  {label('select')}
+                  {i18n.t('providers:gguf.select')}
                 </Button>
               )}
             </div>
@@ -712,7 +711,7 @@ export const ImportLlamacppModelDialog = ({
                           onClick={() => handleFileSelect('mmproj')}
                           disabled={importing || isValidatingMmproj}
                         >
-                          {label('change')}
+                          {i18n.t('providers:gguf.change')}
                         </Button>
                       </div>
                       {!isValidatingMmproj &&
@@ -821,7 +820,7 @@ export const ImportLlamacppModelDialog = ({
                           onClick={() => handleFileSelect('draft')}
                           disabled={importing || isValidatingDraft}
                         >
-                          {label('change')}
+                          {i18n.t('providers:gguf.change')}
                         </Button>
                       </div>
                     </div>
@@ -882,7 +881,7 @@ export const ImportLlamacppModelDialog = ({
             onClick={() => handleOpenChange(false)}
             disabled={importing}
           >
-            {label('cancel')}
+            {i18n.t('providers:gguf.cancel')}
           </Button>
           <Button
             onClick={handleImport}
@@ -902,7 +901,7 @@ export const ImportLlamacppModelDialog = ({
             }
           >
             {importing && <IconLoader2 className="mr-2 size-4 animate-spin" />}
-            {label(importing ? 'busy' : 'title')}
+            {importing ? i18n.t('providers:gguf.busy') : i18n.t('providers:gguf.title')}
           </Button>
         </div>
       </DialogContent>
