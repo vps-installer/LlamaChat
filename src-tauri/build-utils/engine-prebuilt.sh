@@ -122,7 +122,7 @@ save)
   exe=
   case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) exe=.exe ;; esac
   # A non-empty staged worker proves both cmake stages built and linked in this run
-  [ -s "src-tauri/resources/bin/jan-llama-worker$exe" ] || {
+  [ -s "src-tauri/resources/bin/llamachat-worker$exe" ] || {
     echo "::warning::engine-prebuilt: engine not built this run; not saving"; exit 0; }
   marker=$(ls -t "${CARGO_TARGET_DIR:-$P/target}"/release/build/tauri-plugin-llamacpp-*/out/engine-build-root.txt | head -1)
   root=$(unixpath "$(nocr < "$marker" | tr -d '\n')") # relocated out of OUT_DIR on Windows

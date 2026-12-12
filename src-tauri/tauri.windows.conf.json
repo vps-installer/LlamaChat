@@ -41,7 +41,7 @@
     ],
     "resources": [
       "resources/LICENSE",
-      "resources/bin/jan-llama-worker.exe",
+      "resources/bin/llamachat-worker.exe",
       "resources/bin/*.dll"
     ],
     "externalBin": [

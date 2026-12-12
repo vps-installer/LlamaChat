@@ -66,20 +66,11 @@ beforeEach(() => {
 })
 
 describe('getAssistants', () => {
-  it('returns the default assistant when the assistants dir does not exist', async () => {
+  it('leaves built-in profiles to the UI on an empty installation', async () => {
     const ext = makeExt()
-    const result = await ext.getAssistants()
-    expect(result).toHaveLength(1)
-    expect(result[0].id).toBe('jan')
-    expect(result[0].name).toBe('Jan')
-  })
-
-  it('falls back to the default assistant when the dir exists but is empty', async () => {
+    expect(await ext.getAssistants()).toEqual([])
     dirs.add(ROOT)
-    const ext = makeExt()
-    const result = await ext.getAssistants()
-    expect(result).toHaveLength(1)
-    expect(result[0].id).toBe('jan')
+    expect(await ext.getAssistants()).toEqual([])
   })
 
   it('reads and parses stored assistants', async () => {
@@ -162,17 +153,12 @@ describe('onLoad', () => {
     expect(files.get(`${ROOT}/.migration_version`)).toBe('3')
   })
 
-  it('seeds the default assistant with parameters when none are persisted', async () => {
+  it('never creates a legacy assistant on startup', async () => {
     const ext = makeExt()
     await ext.onLoad()
-    const seeded = readAssistant((ext as any).defaultAssistant.id)
-    expect(seeded.id).toBe((ext as any).defaultAssistant.id)
-    expect(seeded.parameters).toEqual({
-      temperature: 0.7,
-      top_k: 20,
-      top_p: 0.8,
-      repeat_penalty: 1.12,
-    })
+    await ext.onLoad()
+    expect(await ext.getAssistants()).toEqual([])
+    expect(files.has(`${ROOT}/jan/assistant.json`)).toBe(false)
   })
 
   it('does not overwrite an existing persisted assistant on load', async () => {

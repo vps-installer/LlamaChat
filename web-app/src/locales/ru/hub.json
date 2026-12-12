@@ -13,5 +13,5 @@
   "useModel": "Использовать эту модель",
   "downloadModel": "Загрузить модель",
   "tools": "Инструменты",
-  "searchPlaceholder": "Поиск моделей на Hugging Face…"
+  "searchPlaceholder": "Hugging Face · автор/репозиторий или URL"
 }

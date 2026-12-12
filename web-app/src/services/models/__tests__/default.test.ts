@@ -50,6 +50,20 @@ describe('DefaultModelsService - additional coverage', () => {
     mockExtractMetadata.mockReturnValue('')
   })
 
+  it('does not contact upstream catalogs in the local build', async () => {
+    vi.stubGlobal('MODEL_CATALOG_URL', '')
+    vi.stubGlobal('LATEST_JAN_MODEL_URL', '')
+    const fetch = vi.fn()
+    vi.stubGlobal('fetch', fetch)
+    try {
+      expect(await svc.fetchModelCatalog()).toEqual([])
+      expect(await svc.fetchLatestJanModel()).toBeNull()
+      expect(fetch).not.toHaveBeenCalled()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   describe('getModel', () => {
     it('returns model info from engine', async () => {
       mockEngine.get.mockReturnValue({ id: 'm1' })

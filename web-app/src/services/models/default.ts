@@ -58,6 +58,7 @@ export class DefaultModelsService implements ModelsService {
   }
 
   async fetchModelCatalog(): Promise<ModelCatalog> {
+    if (!MODEL_CATALOG_URL) return []
     try {
       const response = await fetch(MODEL_CATALOG_URL)
 
@@ -78,6 +79,7 @@ export class DefaultModelsService implements ModelsService {
   }
 
   async fetchLatestJanModel(): Promise<CatalogModel | null> {
+    if (!LATEST_JAN_MODEL_URL) return null
     try {
       const response = await fetch(LATEST_JAN_MODEL_URL)
 

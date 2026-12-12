@@ -1,24 +1,17 @@
 ---
-name: 🐛 Bug Report
-about: If something isn't working as expected 🤔
+name: Windows bug report
+about: Report a reproducible LlamaChat issue
 title: 'bug: '
-type: Bug
 ---
 
-**Version:** e.g. 0.5.x-xxx
+## Environment
 
-## Describe the Bug
-<!-- A clear & concise description of the bug -->
+LlamaChat version, Windows version, GPU and driver, GGUF quantization and profile.
 
+## Steps to reproduce
 
-## Steps to Reproduce
 1.
 
-## Screenshots / Logs
-<!-- You can find logs in: Setting -> General -> Data Folder -> App Logs -->
+## Expected and actual results
 
-
-## Operating System
-- [ ] MacOS
-- [ ] Windows
-- [ ] Linux
+Include redacted logs or screenshots if useful. Remove credentials, private chats and personal paths.

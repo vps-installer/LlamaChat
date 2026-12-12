@@ -50,7 +50,7 @@ export const useModelSources = create<ModelSourcesState>()(
       // re-fetchable network cache (the full Hub catalog, ~500 KB), not a user
       // setting. Persisting it to settings.json rewrote the whole file on every
       // Hub visit. localStorage is synchronous, so no skipHydration needed.
-      name: localStorageKey.modelSources,
+      name: `${localStorageKey.modelSources}-llamachat`,
       storage: createJSONStorage(() => localStorage),
     }
   )

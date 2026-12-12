@@ -77,11 +77,11 @@ fn embed_utf8_manifest() {
         return;
     }
     let manifest = std::path::Path::new(&std::env::var("CARGO_MANIFEST_DIR").unwrap())
-        .join("jan-llama-worker.manifest");
+        .join("llamachat-worker.manifest");
     println!("cargo:rerun-if-changed={}", manifest.display());
-    println!("cargo:rustc-link-arg-bin=jan-llama-worker=/MANIFEST:EMBED");
+    println!("cargo:rustc-link-arg-bin=llamachat-worker=/MANIFEST:EMBED");
     println!(
-        "cargo:rustc-link-arg-bin=jan-llama-worker=/MANIFESTINPUT:{}",
+        "cargo:rustc-link-arg-bin=llamachat-worker=/MANIFESTINPUT:{}",
         manifest.display()
     );
 }

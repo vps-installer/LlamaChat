@@ -14,7 +14,6 @@ import { FactoryResetDialog } from '@/containers/dialogs'
 import type { FactoryResetOptions } from '@/services/app/types'
 import { useServiceHub } from '@/hooks/useServiceHub'
 import {
-  IconBrandDiscord,
   IconBrandGithub,
   IconExternalLink,
   IconFolder,
@@ -368,24 +367,6 @@ function General() {
 
             {/* Advanced - Desktop only */}
             <Card title="Advanced">
-              {IS_TAURI && (
-                <CardItem
-                  title={t('settings:general.janCli')}
-                  description={t('settings:general.janCliDesc')}
-                  actions={
-                    <a
-                      href="https://www.jan.ai/docs/agent/quickstart"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <div className="flex items-center gap-1">
-                        <span>{t('settings:general.janCliSetupGuide')}</span>
-                        <IconExternalLink size={14} />
-                      </div>
-                    </a>
-                  }
-                />
-              )}
               <CardItem
                 title={t('settings:others.resetFactory', {
                   ns: 'settings',
@@ -507,7 +488,7 @@ function General() {
                 description={t('settings:general.documentationDesc')}
                 actions={
                   <a
-                    href="https://jan.ai/docs"
+                    href="https://github.com/vps-installer/LlamaChat#readme"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -551,22 +532,6 @@ function General() {
                         size={18}
                         className="text-muted-foreground"
                       />
-                  </a>
-                }
-              />
-              <CardItem
-                title={t('settings:general.discord')}
-                description={t('settings:general.discordDesc')}
-                actions={
-                  <a
-                    href="https://discord.com/invite/FTk2MvZwJH"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <IconBrandDiscord
-                      size={18}
-                      className="text-muted-foreground"
-                    />
                   </a>
                 }
               />

@@ -1,10 +1,10 @@
 [package]
-name = "Jan"
-version = "0.8.5"
-description = "Use offline LLMs with your own data. Run open source models like Llama2 or Falcon on your internal computers/servers."
-authors = ["Jan <service@jan.ai>"]
+name = "LlamaChat"
+version = "0.8.7"
+description = "Local GGUF chat for Windows with llama.cpp and Vulkan."
+authors = ["LlamaChat contributors"]
 license = "Apache-2.0"
-repository = "https://github.com/janhq/jan"
+repository = "https://github.com/vps-installer/LlamaChat"
 edition = "2021"
 # 1.88 is the floor: `agent-client-protocol` (the experimental `jan acp`
 # server) declares it. Before that, 1.85 was the floor because `genai` (the

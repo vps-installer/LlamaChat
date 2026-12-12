@@ -247,7 +247,7 @@ export function DataProvider() {
       .getAssistants()
       .then((data) => {
         // Only update assistants if we have valid data
-        if (data && Array.isArray(data) && data.length > 0) {
+        if (Array.isArray(data)) {
           setAssistants(data as unknown as Assistant[])
         } else {
           setAssistants(null)

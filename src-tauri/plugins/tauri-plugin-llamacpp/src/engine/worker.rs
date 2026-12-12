@@ -1,4 +1,4 @@
-//! Supervises the `jan-llama-worker` process.
+//! Supervises the `llamachat-worker` process.
 //!
 //! This is the crash boundary. The worker links llama.cpp statically, but in
 //! its own process, because `GGML_ASSERT` calls `abort()` unconditionally and
@@ -42,10 +42,10 @@ pub enum WorkerError {
 impl std::fmt::Display for WorkerError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::Spawn(m) => write!(f, "could not start jan-llama-worker: {m}"),
-            Self::Handshake(m) => write!(f, "jan-llama-worker did not come up: {m}"),
+            Self::Spawn(m) => write!(f, "could not start llamachat-worker: {m}"),
+            Self::Handshake(m) => write!(f, "llamachat-worker did not come up: {m}"),
             Self::Timeout(d) => {
-                write!(f, "jan-llama-worker did not report a port within {d:?}")
+                write!(f, "llamachat-worker did not report a port within {d:?}")
             }
         }
     }
@@ -400,12 +400,12 @@ impl WorkerHandle {
         if self.request_shutdown() {
             match tokio::time::timeout(SHUTDOWN_TIMEOUT, self.child.wait()).await {
                 Ok(Ok(status)) => {
-                    log::info!("jan-llama-worker exited gracefully: {status}");
+                    log::info!("llamachat-worker exited gracefully: {status}");
                     return;
                 }
                 Ok(Err(e)) => log::warn!("waiting on the worker failed: {e}"),
                 Err(_) => log::warn!(
-                    "jan-llama-worker did not exit within {}s of /shutdown; falling back",
+                    "llamachat-worker did not exit within {}s of /shutdown; falling back",
                     SHUTDOWN_TIMEOUT.as_secs()
                 ),
             }
@@ -463,7 +463,7 @@ impl WorkerHandle {
 ///
 /// Absolute only: `current_dir` also changes how the OS resolves a *relative*
 /// program path, so doing this unconditionally would make a dev's
-/// `--bin build/jan-llama-worker` be looked up inside `build/`. Every shipped
+/// `--bin build/llamachat-worker` be looked up inside `build/`. Every shipped
 /// path is absolute (`resource_dir()`, or `sidecar_path` off
 /// `current_exe`), so the hardening lands exactly where it matters.
 pub(crate) fn worker_cwd(exe: &Path) -> Option<&Path> {
@@ -548,7 +548,7 @@ pub async fn spawn(
                     lines.next_line().await
                 };
                 let Ok(Some(line)) = next else { break };
-                log::debug!("jan-llama-worker: {line}");
+                log::debug!("llamachat-worker: {line}");
                 for (fault, text) in reader.feed(&line) {
                     report(fault, text);
                 }
@@ -593,7 +593,7 @@ pub async fn spawn(
     // Keep draining stdout so the worker never blocks on a full pipe.
     tokio::spawn(async move {
         while let Ok(Some(line)) = lines.next_line().await {
-            log::debug!("jan-llama-worker: {line}");
+            log::debug!("llamachat-worker: {line}");
         }
     });
 
@@ -613,9 +613,9 @@ pub async fn spawn(
 /// lays out a bundled sidecar.
 pub fn worker_file_name() -> &'static str {
     if cfg!(windows) {
-        "jan-llama-worker.exe"
+        "llamachat-worker.exe"
     } else {
-        "jan-llama-worker"
+        "llamachat-worker"
     }
 }
 
@@ -643,10 +643,10 @@ mod tests {
 
     #[test]
     fn worker_cwd_is_the_exe_dir_only_for_absolute_paths() {
-        let exe = std::env::temp_dir().join("bin").join("jan-llama-worker");
+        let exe = std::env::temp_dir().join("bin").join("llamachat-worker");
         assert_eq!(worker_cwd(&exe), exe.parent());
-        assert!(worker_cwd(Path::new("build/jan-llama-worker")).is_none());
-        assert!(worker_cwd(Path::new("jan-llama-worker")).is_none());
+        assert!(worker_cwd(Path::new("build/llamachat-worker")).is_none());
+        assert!(worker_cwd(Path::new("llamachat-worker")).is_none());
     }
 
     // Restored with the marker lists intact: each entry came from a real crash

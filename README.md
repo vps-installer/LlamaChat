@@ -1,204 +1,36 @@
-# Jan - Open-source ChatGPT replacement
+# LlamaChat
 
-<img width="2048" height="280" alt="github jan banner" src="https://github.com/user-attachments/assets/f3f87889-c133-433b-b250-236218150d3f" />
+<img src="web-app/public/images/llamachat-logo.png" width="104" alt="LlamaChat">
 
-<p align="center">
-  <strong>English</strong> ·
-  <a href="README.zh.md">中文</a> ·
-  <a href="README.ja.md">日本語</a>
-</p>
+**Windows x64 · GGUF · llama.cpp · Vulkan**
 
-<p align="center">
-  <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
-  <img alt="GitHub commit activity" src="https://img.shields.io/github/commit-activity/m/janhq/jan"/>
-  <img alt="Github Last Commit" src="https://img.shields.io/github/last-commit/janhq/jan"/>
-  <img alt="Github Contributors" src="https://img.shields.io/github/contributors/janhq/jan"/>
-  <img alt="GitHub closed issues" src="https://img.shields.io/github/issues-closed/janhq/jan"/>
-  <img alt="Discord" src="https://img.shields.io/discord/1107178041848909847?label=discord"/>
-</p>
+LlamaChat runs local language models on Windows. The installer includes the inference engine and its worker. Model files are separate. A standalone llama-server and a Local API Server are unnecessary for desktop chat.
 
-<p align="center">
-  <a href="https://jan.ai/docs/desktop">Getting Started</a>
-  - <a href="https://discord.gg/Exe46xPMbK">Community</a>
-  - <a href="https://jan.ai/changelog">Changelog</a>
-  - <a href="https://github.com/janhq/jan/issues">Bug reports</a>
-</p>
+## Установка и первый запуск
 
-Jan is bringing the best of open-source AI in an easy-to-use product. Download and run LLMs with **full control** and **privacy**.
+1. Откройте [сборки Windows](https://github.com/vps-installer/LlamaChat/actions/workflows/llamachat-build-windows.yml) и выберите успешную сборку ветки `llamachat`. Для скачивания артефакта GitHub Actions нужен вход в GitHub.
+2. Скачайте `windows-x64-vulkan-installer`, распакуйте архив и запустите установщик. Сборка не подписана. Сверьте SHA-256 файла с выводом шага Verify Windows package. В PowerShell используйте `Get-FileHash .\имя-файла.exe -Algorithm SHA256`.
+3. Нажмите **Import GGUF** и выберите локальную модель. В Hub можно указать URL Hugging Face или идентификатор вида `автор/репозиторий`.
+4. В **Settings → Assistants** выберите профиль. Отправьте сообщение. Нажатие на скорость под ответом открывает статистику и кнопку копирования.
 
-## Installation
+| Профиль | Gemma 4 E4B | Рассуждения по умолчанию |
+| --- | --- | --- |
+| Fast | Q4_0 / QAT | Включены |
+| Direct | Тот же GGUF, что у Fast | Выключены |
+| Precision Q6 | Q6_K | Включены |
 
-<p align="center">
-  <table>
-    <tr>
-      <!-- Microsoft Store Badge -->
-      <td align="center" valign="middle">
-        <a href="https://apps.microsoft.com/detail/xpdcnfn5cpzlqb">
-          <img height="60"
-            width="200"
-               alt="Get it from Microsoft Store"
-               src="https://get.microsoft.com/images/en-us%20dark.svg"/>
-        </a>
-      </td>
-      <!-- Spacer -->
-      <td width="20"></td>
-      <!-- Flathub Official Badge -->
-      <td align="center" valign="middle">
-        <a href="https://flathub.org/apps/ai.jan.Jan">
-          <img height="60"
-            width="200"
-               alt="Get it on Flathub"
-               src="https://flathub.org/assets/badges/flathub-badge-en.svg"/>
-        </a>
-      </td>
-    </tr>
-  </table>
-</p>
+Профили используют контекст 8192 и ограничение ответа 4096 токенов. Установите нужный GGUF до выбора профиля. При обновлении сохраняйте каталог данных, включая пользовательские файлы моделей. По умолчанию он находится в `%APPDATA%\LlamaChat\data`.
 
-The easiest way to get started is by downloading one of the following versions for your respective operating system:
+## English quick start
 
-<table>
-  <tr>
-    <td><b>Platform</b></td>
-    <td><b>Download</b></td>
-  </tr>
-  <tr>
-    <td><b>Windows</b></td>
-    <td><a href='https://app.jan.ai/download/latest/win-x64'>jan.exe</a></td>
-  </tr>
-  <tr>
-    <td><b>macOS</b></td>
-    <td><a href='https://app.jan.ai/download/latest/mac-universal'>jan.dmg</a></td>
-  </tr>
-  <tr>
-    <td><b>Linux (deb)</b></td>
-    <td><a href='https://app.jan.ai/download/latest/linux-amd64-deb'>jan.deb</a></td>
-  </tr>
-  <tr>
-    <td><b>Linux (AppImage)</b></td>
-    <td><a href='https://app.jan.ai/download/latest/linux-amd64-appimage'>jan.AppImage</a></td>
-  </tr>
-  <tr>
-    <td><b>Linux (Arm64)</b></td>
-    <td><a href='https://github.com/janhq/jan/issues/4543#issuecomment-4142429792'>How-to</a></td>
-  </tr>
-</table>
+Download the installer artifact from a successful [Windows build](https://github.com/vps-installer/LlamaChat/actions/workflows/llamachat-build-windows.yml). Sign in to GitHub to download artifacts. Extract the archive and verify the unsigned installer's SHA-256 against the build log. Install, choose **Import GGUF**, then select a local file and start a chat. Fast and Direct share the same Gemma 4 E4B Q4_0 / QAT model. Precision requires Q6_K. Click the generation speed to inspect and copy response statistics.
 
+## Network and data
 
-Download from [jan.ai](https://jan.ai/) or [GitHub Releases](https://github.com/janhq/jan/releases).
+Local generation uses the bundled engine. Hugging Face downloads, web search, integrations and remote providers can use the network. The desktop build disables the upstream model catalog and automatic updates. Keep copies of your models and chat data before upgrading.
 
-## Features
+## Development and attribution
 
-- **Local AI Models**: Download and run LLMs (Llama, Gemma, Qwen, GPT-oss etc.) from HuggingFace
-- **Cloud Integration**: Connect to GPT models via OpenAI, Claude models via Anthropic, Mistral, Groq, MiniMax, and others
-- **Custom Assistants**: Create specialized AI assistants for your tasks
-- **OpenAI-Compatible API**: Local server at `localhost:1337` for other applications
-- **Model Context Protocol**: MCP integration for agentic capabilities
-- **Privacy First**: Everything runs locally when you want it to
+See [build and test notes](CONTRIBUTING.md) and [report an issue](https://github.com/vps-installer/LlamaChat/issues/new).
 
-## Build from Source
-
-For those who enjoy the scenic route:
-
-### Prerequisites
-
-- Node.js ≥ 20.0.0
-- Yarn ≥ 4.5.3
-- Make ≥ 3.81
-- Rust (for Tauri)
-- (macOS Apple Silicon only) MetalToolchain `xcodebuild -downloadComponent MetalToolchain`
-
-### Run with Make
-
-```bash
-git clone https://github.com/janhq/jan
-cd jan
-make dev
-```
-
-This handles everything: installs dependencies, builds core components, and launches the app.
-
-**Available make targets:**
-- `make dev` - Full development setup and launch
-- `make build` - Production build
-- `make test` - Run tests and linting
-- `make clean` - Delete everything and start fresh
-
-### Manual Commands
-
-```bash
-yarn install
-yarn build
-yarn dev
-```
-
-### Building on Windows
-
-Run `make dev` from **Git Bash** (installed with Git for Windows) — make dispatches its recipes through `sh`, so a plain `cmd.exe` won't work.
-
-You do **not** need a "Native Tools Command Prompt for VS 2022". The bundled llama.cpp engine builds with Ninja + `clang-cl`, and `clang-cl` locates the MSVC toolchain and Windows SDK on its own. What has to be installed (and on `PATH` for `ninja`/`clang-cl`/`cmake`):
-
-- Visual Studio 2022 Build Tools (MSVC x64 workload + Windows SDK)
-- LLVM (provides `clang-cl`)
-- Ninja
-- CMake
-- CUDA Toolkit — only for `JAN_ENGINE_VARIANT=cuda12`/`cuda13` builds
-
-Engine variants are picked with `JAN_ENGINE_VARIANT` (tokens: `cpu`, `vulkan`, `metal`, `cuda12`, `cuda13`, `hip`/`rocm`, joined by `-`), e.g.:
-
-```bash
-make dev JAN_ENGINE_VARIANT=cuda13
-```
-
-**"nvcc fatal : Could not open output file ...fattn-...cu.obj.d"** during `tauri-plugin-llamacpp(build)` means the build path crossed Windows' 260-character `MAX_PATH` limit — nvcc does not honor the long-path opt-in. The build script now detects this and automatically relocates the llama.cpp build tree to a short directory under `%LOCALAPPDATA%\jan-engine`. If you hit path-length errors anyway, set `JAN_ENGINE_BUILD_DIR` to a short path (e.g. `C:\jb`) or move the checkout closer to the drive root.
-
-## System Requirements
-
-**Minimum specs for a decent experience:**
-
-- **macOS**: 13.6+ (8GB RAM for 3B models, 16GB for 7B, 32GB for 13B)
-- **Windows**: 10+ with GPU support for NVIDIA/AMD/Intel Arc
-- **Linux**: Most distributions work, GPU acceleration available
-
-For detailed compatibility, check our [installation guides](https://jan.ai/docs/desktop/mac).
-
-## Troubleshooting
-
-If things go sideways:
-
-1. Check our [troubleshooting docs](https://jan.ai/docs/desktop/troubleshooting)
-2. Copy your error logs and system specs
-3. Ask for help in our [Discord](https://discord.gg/FTk2MvZwJH) `#🆘|jan-help` channel
-
-
-## Contributing
-
-Contributions welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the full spiel.
-
-> **Note:** Please [sign your commits](CONTRIBUTING.md#signed-commits) so we can verify your contributions.
-
-## Links
-
-- [Documentation](https://jan.ai/docs) - The manual you should read
-- [API Reference](https://jan.ai/api-reference) - For the technically inclined
-- [Changelog](https://jan.ai/changelog) - What we broke and fixed
-- [Discord](https://discord.gg/FTk2MvZwJH) - Where the community lives
-
-## Contact
-
-- **Bugs**: [GitHub Issues](https://github.com/janhq/jan/issues)
-- **Business**: hello@jan.ai
-- **Jobs**: hr@jan.ai
-- **General Discussion**: [Discord](https://discord.gg/FTk2MvZwJH)
-
-## License
-
-Apache 2.0 - Because sharing is caring.
-
-## Acknowledgements
-
-Built on the shoulders of giants:
-
-- [Llama.cpp](https://github.com/ggerganov/llama.cpp)
-- [Tauri](https://tauri.app/)
-- [Scalar](https://github.com/scalar/scalar)
+LlamaChat is a modified Windows desktop fork of [Jan](https://github.com/menloresearch/jan) by Menlo Research. Changes include Windows packaging, local model profiles, response statistics, download routing and branding. See [LICENSE](LICENSE) for the original copyright notice and Apache License 2.0 terms.

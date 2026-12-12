@@ -75,7 +75,7 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
           path: |
-            src-tauri/resources/bin/jan-llama-worker.exe
+            src-tauri/resources/bin/llamachat-worker.exe
             src-tauri/resources/bin/ggml*.dll
           key: bundled-engine-windows-2022-vulkan-${{ steps.toolchain.outputs.id }}-${{ hashFiles('src-tauri/plugins/tauri-plugin-llamacpp/**', 'src-tauri/plugins/tauri-plugin-hardware/**', 'src-tauri/utils/**', 'src-tauri/**/Cargo.lock', 'src-tauri/**/Cargo.toml', 'src-tauri/build-utils/**', 'Makefile', 'rust-toolchain.toml', '.github/actions/setup-engine-toolchain/action.yml') }}
       - name: Configure unsigned NSIS build
@@ -90,7 +90,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ "${{ steps.engine.outputs.cache-hit }}" != "true" ]] || [[ ! -s src-tauri/resources/bin/jan-llama-worker.exe ]] || [[ ! -s src-tauri/resources/bin/ggml-vulkan.dll ]] || [[ ! -s src-tauri/resources/bin/ggml.dll ]] || [[ ! -s src-tauri/resources/bin/ggml-base.dll ]]; then
+          if [[ "${{ steps.engine.outputs.cache-hit }}" != "true" ]] || [[ ! -s src-tauri/resources/bin/llamachat-worker.exe ]] || [[ ! -s src-tauri/resources/bin/ggml-vulkan.dll ]] || [[ ! -s src-tauri/resources/bin/ggml.dll ]] || [[ ! -s src-tauri/resources/bin/ggml-base.dll ]]; then
             make build-engine
           else
             echo "Reusing exact-match Vulkan engine"
@@ -111,7 +111,7 @@ jobs:
           $dest = Join-Path $env:RUNNER_TEMP LlamaChatSmoke
           $install = Start-Process -FilePath $setup[0].FullName -ArgumentList "/S /D=$dest" -PassThru
           if (-not $install.WaitForExit(120000) -or $install.ExitCode -ne 0) { throw "NSIS installation failed" }
-          foreach ($file in 'LlamaChat.exe','resources/bin/jan-llama-worker.exe','resources/bin/ggml-vulkan.dll','resources/bin/ggml-base.dll','resources/bin/ggml.dll') {
+          foreach ($file in 'LlamaChat.exe','resources/bin/llamachat-worker.exe','resources/bin/ggml-vulkan.dll','resources/bin/ggml-base.dll','resources/bin/ggml.dll') {
             if (!(Test-Path (Join-Path $dest $file))) { throw "Missing installed file $file" }
           }
           $app = Start-Process -FilePath "$dest/LlamaChat.exe" -PassThru
@@ -120,7 +120,7 @@ jobs:
             $app.Refresh()
             if ($app.HasExited) { throw "Application exited early" }
             Write-Host "LlamaChat process running. Window title: $($app.MainWindowTitle)"
-            Get-Process -Name jan-llama-worker -ErrorAction SilentlyContinue | Select-Object Name,Id
+            Get-Process -Name llamachat-worker -ErrorAction SilentlyContinue | Select-Object Name,Id
             if (Get-Process -Name llama-server -ErrorAction SilentlyContinue) { throw "Unexpected external llama-server" }
           } finally {
             if (!$app.HasExited) { Stop-Process -Id $app.Id -Force }

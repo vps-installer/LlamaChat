@@ -37,7 +37,7 @@
   "reportAnIssueDesc": "Нашли ошибку? Помогите нам, отправив сообщение о проблеме на GitHub.",
   "reportIssue": "Сообщить об ошибке",
   "credits": "Авторы",
-  "creditsDesc1": "👋 Jan создан с ❤️ командой Menlo Research.",
+  "creditsDesc1": "LlamaChat основан на Jan от Menlo Research.",
   "creditsDesc2": "Особая благодарность нашим зависимостям с открытым исходным кодом — особенно llama.cpp и Tauri — а также нашему удивительному сообществу ИИ.",
   "appVersion": "Версия приложения",
   "dataFolder": {
@@ -253,7 +253,7 @@
     "reportAnIssueDesc": "Нашли ошибку? Помогите нам, отправив сообщение о проблеме на GitHub.",
     "reportIssue": "Сообщить об ошибке",
     "credits": "Авторы",
-    "creditsDesc1": "👋 Jan создан с ❤️ командой Menlo Research.",
+    "creditsDesc1": "LlamaChat основан на Jan от Menlo Research.",
     "creditsDesc2": "Особая благодарность нашим зависимостям с открытым исходным кодом — особенно llama.cpp и Tauri — а также нашему удивительному сообществу ИИ."
   },
   "extensions": {

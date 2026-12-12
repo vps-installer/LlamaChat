@@ -347,11 +347,11 @@ describe('DataProvider', () => {
     })
   })
 
-  it('sets assistants to null when service returns empty array', async () => {
+  it('hydrates built-in profiles even when there are no saved assistants', async () => {
     hubState.getAssistants.mockResolvedValue([])
     render(<DataProvider />)
     await waitFor(() => {
-      expect(h.setAssistants).toHaveBeenCalledWith(null)
+      expect(h.setAssistants).toHaveBeenCalledWith([])
     })
   })
 

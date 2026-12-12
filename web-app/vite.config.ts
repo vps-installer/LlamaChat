@@ -114,12 +114,8 @@ export default defineConfig(({ mode }) => {
       POSTHOG_KEY: JSON.stringify(''),
       POSTHOG_HOST: JSON.stringify(''),
       GA_MEASUREMENT_ID: JSON.stringify(''),
-      MODEL_CATALOG_URL: JSON.stringify(
-        'https://raw.githubusercontent.com/janhq/model-catalog/main/model_catalog_v2.json'
-      ),
-      LATEST_JAN_MODEL_URL: JSON.stringify(
-        'https://raw.githubusercontent.com/janhq/model-catalog/main/latest_jan_model.json'
-      ),
+      MODEL_CATALOG_URL: JSON.stringify(''),
+      LATEST_JAN_MODEL_URL: JSON.stringify(''),
       AUTO_UPDATER_DISABLED: JSON.stringify(
         true
       ),

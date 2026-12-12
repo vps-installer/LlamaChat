@@ -63,8 +63,8 @@ windows-sys = { version = "0.60.2", features = [
 # The supervised worker. `required-features` keeps it out of the default build,
 # where there is no compiled llama.cpp to link against.
 [[bin]]
-name = "jan-llama-worker"
-path = "src/bin/jan-llama-worker.rs"
+name = "llamachat-worker"
+path = "src/bin/llamachat-worker.rs"
 required-features = ["engine"]
 
 [features]

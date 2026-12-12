@@ -75,7 +75,7 @@ struct cwd_guard {
 /// verbatim path. The lock keeps two engine starts from interleaving their
 /// directory changes.
 ///
-/// This only covers the ini. jan-llama-worker embeds a UTF-8 active-code-page
+/// This only covers the ini. llamachat-worker embeds a UTF-8 active-code-page
 /// manifest (build.rs), which makes every narrow path upstream opens -- model,
 /// `slot-save-path`, templates -- resolve too, so the working-directory switch
 /// is skipped when it is in effect and remains for Windows before 1903, which

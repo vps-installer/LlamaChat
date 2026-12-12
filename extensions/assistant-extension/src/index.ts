@@ -22,20 +22,7 @@ export default class JanAssistantExtension extends AssistantExtension {
     // Run migrations if needed
     await this.runMigrations()
 
-    const assistants = await this.readAssistantsFromDisk()
-    if (assistants.length === 0) {
-      // Add default parameters when creating the assistant
-      const assistantWithParams = {
-        ...this.defaultAssistant,
-        parameters: {
-          temperature: 0.7,
-          top_k: 20,
-          top_p: 0.8,
-          repeat_penalty: 1.12,
-        },
-      }
-      await this.createAssistant(assistantWithParams as Assistant)
-    }
+    // Built-in profiles are supplied by the UI. Only user edits live on disk.
   }
 
   /**
@@ -246,9 +233,7 @@ Current date: {{current_date}}`
   onUnload(): void {}
 
   /**
-   * Reads only the assistants persisted on disk. May be empty; callers that
-   * need a guaranteed assistant use getAssistants (which falls back to the
-   * default), while onLoad uses this to decide whether to seed the default.
+   * Return only persisted assistants, including legacy records for migration.
    */
   private async readAssistantsFromDisk(): Promise<Assistant[]> {
     if (!(await fs.existsSync('file://assistants'))) return []
@@ -273,9 +258,7 @@ Current date: {{current_date}}`
   }
 
   async getAssistants(): Promise<Assistant[]> {
-    const assistantsData = await this.readAssistantsFromDisk()
-    // Fall back to the default if none are persisted yet.
-    return assistantsData.length > 0 ? assistantsData : [this.defaultAssistant]
+    return this.readAssistantsFromDisk()
   }
 
   async createAssistant(assistant: Assistant): Promise<void> {
