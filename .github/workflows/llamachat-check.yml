@@ -1,0 +1,50 @@
+name: LlamaChat source checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [llamachat]
+    paths:
+      - '.github/workflows/llamachat-check.yml'
+      - 'core/**'
+      - 'web-app/**'
+      - 'extensions/**'
+      - 'packages/**'
+      - 'src-tauri/**'
+      - 'package.json'
+      - 'yarn.lock'
+      - 'Makefile'
+permissions:
+  contents: read
+concurrency:
+  group: llamachat-check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  frontend:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6.0.2
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: 20
+      - name: Enable Yarn
+        shell: pwsh
+        run: |
+          corepack enable
+          corepack prepare yarn@4.5.3 --activate
+      - name: Install dependencies
+        run: yarn install
+      - name: Build plugin interfaces
+        run: yarn build:tauri:plugin:api
+      - name: Build core
+        run: yarn build:core
+      - name: Build extensions
+        run: yarn build:extensions
+      - name: Lint
+        run: yarn lint
+      - name: Test core
+        run: yarn test:core
+      - name: Test frontend
+        run: yarn test:web
+      - name: Build frontend
+        run: yarn build:web
