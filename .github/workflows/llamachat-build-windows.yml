@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    runs-on: windows-2025
+    runs-on: windows-2022
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v6.0.2
@@ -48,6 +48,7 @@ jobs:
         env:
           JAN_ENGINE_VARIANT: vulkan
           JAN_ENGINE_REQUIRE_SIGNING: '0'
+          JAN_ENGINE_BUILD_DIR: 'C:\jan-engine'
       - name: Upload installer
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
