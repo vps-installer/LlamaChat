@@ -1081,3 +1081,21 @@ describe('threadCacheDir separator handling', () => {
     expect(ini).toContain(`slot-save-path = ${threadCacheDir(WIN_EXT)}`)
   })
 })
+
+describe('CPU scheduling', () => {
+  it('sets the LlamaChat defaults while keeping the configured batch sizes', async () => {
+    await generatePreset('/p', '/jan', { batch_size: 256, ubatch_size: 256 } as any)
+    const global = Object.values(writtenFiles).find((text) => text.startsWith('[*]'))!
+    expect(global).toContain('poll = 25\n')
+    expect(global).toContain('prio = 0\n')
+    expect(global).toContain('batch-size = 256\n')
+    expect(global).toContain('ubatch-size = 256\n')
+  })
+
+  it('accepts zero polling and an explicit priority', async () => {
+    await generatePreset('/p', '/jan', { poll: 0, prio: '2' } as any)
+    const global = Object.values(writtenFiles).find((text) => text.startsWith('[*]'))!
+    expect(global).toContain('poll = 0\n')
+    expect(global).toContain('prio = 2\n')
+  })
+})

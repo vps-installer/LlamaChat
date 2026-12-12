@@ -42,6 +42,7 @@ type Model = {
   model?: string
   name?: string
   displayName?: string
+  quant_type?: string
   version?: number | string
   description?: string
   format?: string

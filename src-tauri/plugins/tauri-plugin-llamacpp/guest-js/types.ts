@@ -77,6 +77,8 @@ export type LlamacppConfig = {
   fit_ctx: string
   threads: number
   threads_batch: number
+  poll?: number
+  prio?: string | number
   ctx_shift: boolean
   n_predict: number
   batch_size: number

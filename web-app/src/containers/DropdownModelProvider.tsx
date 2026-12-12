@@ -566,8 +566,8 @@ const DropdownModelProvider = memo(function DropdownModelProvider({
             <div className="flex flex-wrap gap-1 px-2">
               {searchableItems.flatMap((item) => {
                 const id = item.model.id
-                if (item.provider.provider !== 'llamacpp' || !/gemma.*e4b/i.test(id)) return []
-                return profilesForModel(id).map(profile => (
+                if (item.provider.provider !== 'llamacpp' || item.model.embedding) return []
+                return profilesForModel(item.model).map(profile => (
                   <button
                     type="button"
                     key={id + profile.id}

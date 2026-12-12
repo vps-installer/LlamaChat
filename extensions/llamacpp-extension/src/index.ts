@@ -97,6 +97,11 @@ import {
 } from '@janhq/tauri-plugin-llamacpp-api'
 import { getSystemUsage, getSystemInfo } from '@janhq/tauri-plugin-hardware-api'
 
+function quantTypeFromFilename(modelPath?: string) {
+  const filename = modelPath?.split(/[\\/]/).pop()
+  return filename?.match(/(?:^|[^a-z0-9])(q6_k|q4_0|qat)(?![a-z0-9])/i)?.[1]?.toUpperCase()
+}
+
 const EMBEDDING_CHECK_VERSION = 3
 const MTP_CHECK_VERSION = 1
 const EXPERT_CHECK_VERSION = 1
@@ -121,6 +126,8 @@ const PRESET_AFFECTING_KEYS = new Set<string>([
   'cont_batching',
   'threads',
   'threads_batch',
+  'poll',
+  'prio',
   'n_predict',
   'batch_size',
   'ubatch_size',
@@ -1376,7 +1383,7 @@ export default class llamacpp_extension extends AIEngine implements EmbeddingEng
     return {
       id: modelId,
       name: modelConfig.name ?? modelId,
-      quant_type: undefined, // TODO: parse quantization type from model.yml or model.gguf
+      quant_type: quantTypeFromFilename(modelConfig.model_path),
       providerId: this.provider,
       port: 0, // port is not known until the model is loaded
       sizeBytes: modelConfig.size_bytes ?? 0,
@@ -1717,7 +1724,7 @@ export default class llamacpp_extension extends AIEngine implements EmbeddingEng
         const modelInfo = {
           id: modelId,
           name: modelConfig.name ?? modelId,
-          quant_type: undefined, // TODO: parse quantization type from model.yml or model.gguf
+          quant_type: quantTypeFromFilename(modelConfig.model_path),
           providerId: this.provider,
           port: 0, // port is not known until the model is loaded
           sizeBytes: modelConfig.size_bytes ?? 0,

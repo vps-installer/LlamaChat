@@ -1,4 +1,4 @@
-import { profileReasoning } from '@/lib/gemmaProfiles'
+import { isGemmaE4B, profileReasoning } from '@/lib/gemmaProfiles'
 import { type UIMessage } from '@ai-sdk/react'
 import {
   convertToModelMessages,
@@ -1349,7 +1349,7 @@ export class CustomChatTransport implements ChatTransport<UIMessage> {
     // model, even if the user switches provider mid-request.
     const { selectedModel, selectedProvider: providerId } = this.getModelSelection()
     const modelId = selectedModel?.id
-    const gemmaProfile = providerId === 'llamacpp' && /gemma.*e4b/i.test(modelId ?? '')
+    const gemmaProfile = providerId === 'llamacpp' && isGemmaE4B(selectedModel)
     const effectiveProviderName = providerId
     const provider = useModelProvider.getState().getProviderByName(providerId)
     if (!this.serviceHub || !modelId || !provider) {
@@ -1405,12 +1405,12 @@ export class CustomChatTransport implements ChatTransport<UIMessage> {
       // Create the model before refreshing tools so the MCP orchestrator can run
       // structured LLM routing when many servers are connected.
       const mergedParams: Record<string, unknown> = {
-        ...(gemmaProfile ? {
+        ...modelSamplingDefaults,
+        ...(profileMode ? {
           temperature: 0.6, top_k: 40, top_p: 0.95, min_p: 0.05,
           seed: 42, repeat_penalty: 1, dry_multiplier: 0,
         } : {}),
-        ...modelSamplingDefaults,
-        ...(inferenceParams ?? {}),
+        ...inferenceParams,
         ...reasoningParams,
         ...(profileMode === 'off' ? { thinking_budget_tokens: 0 } : {}),
       }

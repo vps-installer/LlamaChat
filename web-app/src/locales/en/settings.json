@@ -149,6 +149,8 @@
     "gpus": "GPUs",
     "noGpus": "No GPUs detected",
     "vram": "VRAM",
+    "sharedGpuMemory": "Integrated GPU memory",
+    "sharedGpuMemoryHint": "Reported by Vulkan. This budget can include shared system RAM and does not show memory used by the loaded model.",
     "freeOf": "free of",
     "driverVersion": "Driver Version",
     "computeCapability": "Compute Capability",

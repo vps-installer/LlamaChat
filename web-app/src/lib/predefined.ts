@@ -15,7 +15,7 @@ export const modelSettings = {
     key: 'ngl',
     title: 'GPU Layers',
     description:
-      'Model layers to keep in VRAM. Leave empty for automatic (VRAM-aware) offload; -1 is auto, -2 offloads all layers, 0 is CPU only.',
+      'Model layers to keep in VRAM. An empty field uses the shown default. Use -1 for automatic layer selection, -2 for all layers, or 0 for CPU only.',
     controller_type: 'input',
     controller_props: {
       // Empty, not 100: a value here pins offload and defeats llama.cpp's own
@@ -169,7 +169,7 @@ export const modelSettings = {
     controller_type: 'input',
     controller_props: {
       value: '',
-      placeholder: '24',
+      placeholder: 'Engine default',
       type: 'number',
     },
   },
@@ -181,7 +181,7 @@ export const modelSettings = {
     controller_type: 'input',
     controller_props: {
       value: '',
-      placeholder: '24',
+      placeholder: 'Engine default',
       type: 'number',
     },
   },
@@ -193,7 +193,7 @@ export const modelSettings = {
     controller_type: 'input',
     controller_props: {
       value: '',
-      placeholder: '4096',
+      placeholder: 'Disabled',
       type: 'number',
     },
   },

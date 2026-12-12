@@ -318,6 +318,13 @@ export async function generatePreset(
   ) {
     lines.push(`threads-batch = ${Math.floor(config.threads_batch)}`)
   }
+  const poll = config.poll
+  const validPoll = typeof poll === 'number' && Number.isInteger(poll) && poll >= 0 && poll <= 100
+  lines.push(`poll = ${validPoll ? poll : 25}`)
+  const priority = config.prio ?? '0'
+  if (['-1', '0', '1', '2'].includes(String(priority))) {
+    lines.push(`prio = ${priority}`)
+  }
   // n-predict default = -1 (infinity)
   if (
     typeof config.n_predict === 'number' &&
@@ -603,7 +610,7 @@ export async function generatePreset(
     // explicitly leaves a user-set context alone (common/fit.cpp: "context size
     // set by user -> no change") and only bails on an explicit n_gpu_layers. The
     // old gate is why "Increase Context Size" did nothing while Fit was on.
-    const localGemma = /gemma.*e4b/i.test(modelId + ' ' + mc.model_path)
+    const localGemma = [modelId, mc.name, mc.model_path].some((name) => /gemma.*e4b/i.test(name ?? ''))
     let ctxEmitted = false
     if (
       typeof mc.ctx_size === 'number' &&

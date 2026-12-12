@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { builtInAssistants, modelForProfile, profileReasoning, withProfiles } from '../gemmaProfiles'
+import { builtInAssistants, modelForProfile, profileReasoning, profilesForModel, withProfiles } from '../gemmaProfiles'
 import { useAssistant } from '@/hooks/useAssistant'
 
 describe('Gemma profiles', () => {
@@ -41,5 +41,19 @@ describe('Gemma profiles', () => {
     } finally {
       localStorage.removeItem('default-assistant-id')
     }
+  })
+})
+
+describe('Gemma profile selection', () => {
+  it('selects Precision from the model quantization when the ID omits it', () => {
+    const model = { id: 'Gemma-4-E4B', quant_type: 'Q6_K' }
+    expect(modelForProfile('llamachat-precision', [model])).toBe(model)
+    expect(profilesForModel(model).map((profile) => profile.name)).toEqual([
+      'Precision Q6',
+    ])
+  })
+
+  it('does not assume any quantization when the model information omits it', () => {
+    expect(profilesForModel({ id: 'Gemma-4-E4B' })).toEqual([])
   })
 })

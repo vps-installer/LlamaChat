@@ -41,10 +41,15 @@ export function profileFor(id?: string) {
   return gemmaProfiles.find((p) => p.id === id)
 }
 
-export function profilesForModel(id: string) {
-  if (!/gemma.*e4b/i.test(id)) return []
-  if (/(?:^|[^a-z0-9])q6_k(?![a-z0-9])/i.test(id)) return gemmaProfiles.slice(2)
-  if (/(?:^|[^a-z0-9])(?:qat|q4_0)(?![a-z0-9])/i.test(id))
+export function isGemmaE4B(model?: Pick<Model, 'id' | 'name'> | null) {
+  return [model?.id, model?.name].some((name) => /gemma.*e4b/i.test(name ?? ''))
+}
+
+export function profilesForModel(model: Pick<Model, 'id' | 'name' | 'quant_type'>) {
+  if (!isGemmaE4B(model)) return []
+  const quant = model.quant_type ?? `${model.id} ${model.name ?? ''}`
+  if (/(?:^|[^a-z0-9])q6_k(?![a-z0-9])/i.test(quant)) return gemmaProfiles.slice(2)
+  if (/(?:^|[^a-z0-9])(?:qat|q4_0)(?![a-z0-9])/i.test(quant))
     return gemmaProfiles.slice(0, 2)
   return []
 }
@@ -109,7 +114,7 @@ export function modelForProfile(
   selected?: string
 ) {
   const matches = models.filter(
-    (m) => !m.embedding && profilesForModel(m.id).some((p) => p.id === id)
+    (m) => !m.embedding && profilesForModel(m).some((p) => p.id === id)
   )
   return matches.find((m) => m.id === selected) ?? matches[0]
 }

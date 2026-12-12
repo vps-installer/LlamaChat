@@ -187,6 +187,7 @@ function GpuGroupCard({
   const device = selectedDevice(group)
   const { backend, index } = parseDeviceId(device.id)
   const gpuInfo = findGpuForDevice(backend, index, gpus)
+  const integrated = /integrated/i.test(gpuInfo?.vulkan_info?.device_type ?? '')
   const used = Math.max(0, device.mem - device.free)
   const usedPercent = device.mem > 0 ? (used / device.mem) * 100 : 0
 
@@ -272,7 +273,7 @@ function GpuGroupCard({
       <div className={cn('mt-4', !activated && 'opacity-60')}>
         <div className="flex items-baseline justify-between gap-4 text-sm">
           <span className="text-muted-foreground">
-            {t('settings:hardware.vram')}
+            {t(integrated ? 'settings:hardware.sharedGpuMemory' : 'settings:hardware.vram')}
           </span>
           <span className="font-mono text-xs tabular-nums text-foreground">
             {formatMegaBytes(device.free)} {t('settings:hardware.freeOf')}{' '}
@@ -280,6 +281,11 @@ function GpuGroupCard({
           </span>
         </div>
         <Progress value={usedPercent} className="mt-1.5 h-1.5 w-full border" />
+        {integrated && (
+          <p className="mt-2 text-xs text-muted-foreground">
+            {t('settings:hardware.sharedGpuMemoryHint')}
+          </p>
+        )}
         {facts.length > 0 && (
           <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
             {facts.map((fact) => (

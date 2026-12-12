@@ -1,3 +1,4 @@
+import { isGemmaE4B } from '@/lib/gemmaProfiles'
 import { IconSettings } from '@tabler/icons-react'
 import debounce from 'lodash.debounce'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -294,7 +295,7 @@ export function ModelSettingFields({ model, provider }: ModelSettingProps) {
           {fitEnabled && fitCtxSetting && (
             <div key="fit_ctx" className="space-y-2">
               <div className="flex items-start justify-between gap-8">
-                <div className="mb-1 truncate">
+                <div className="mb-1 min-w-0 break-words">
                   <span title={fitCtxSetting.title} className="font-medium">
                     {fitCtxSetting.title}
                   </span>
@@ -350,7 +351,7 @@ export function ModelSettingFields({ model, provider }: ModelSettingProps) {
                       'flex-col gap-1 w-full'
                   )}
                 >
-                  <div className="mb-1 truncate">
+                  <div className="mb-1 min-w-0 break-words">
                     <span title={config.title} className="font-medium">{config.title}</span>
                   </div>
                   <DynamicControllerSetting
@@ -365,6 +366,10 @@ export function ModelSettingFields({ model, provider }: ModelSettingProps) {
                     }
                     controllerProps={{
                       ...config.controller_props,
+                      ...(key === 'ngl' && provider.provider === 'llamacpp'
+                        && !fitEnabled && isGemmaE4B(model)
+                        ? { placeholder: '99' }
+                        : {}),
                       value: config.controller_props?.value,
                     }}
                     onChange={(newValue) => handleSettingChange(key, newValue)}
@@ -488,7 +493,7 @@ export function SpecDraftPanel({ modelId }: { modelId: string }) {
 
       <div className="space-y-2">
         <div className="flex items-start justify-between gap-8">
-          <div className="mb-1 truncate">
+          <div className="mb-1 min-w-0 break-words">
             <span className="font-medium">
               {t('common:modelSettings.specDraft.enable')}
             </span>
@@ -539,7 +544,7 @@ export function SpecDraftPanel({ modelId }: { modelId: string }) {
           />
           <div className="space-y-2">
             <div className="flex items-start justify-between gap-8">
-              <div className="mb-1 truncate">
+              <div className="mb-1 min-w-0 break-words">
                 <span className="font-medium">
                   {t('common:modelSettings.specDraft.probabilistic')}
                 </span>
@@ -603,7 +608,7 @@ function NumberRow({
   return (
     <div className="space-y-2">
       <div className="flex items-start justify-between gap-8">
-        <div className="mb-1 truncate">
+        <div className="mb-1 min-w-0 break-words">
           <span className="font-medium">{label}</span>
         </div>
         <Input

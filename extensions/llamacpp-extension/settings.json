@@ -93,6 +93,46 @@
     }
   },
   {
+    "key": "poll",
+    "title": "CPU Polling",
+    "description": "How actively CPU threads wait for work (0–100). The LlamaChat default is 25.",
+    "controllerType": "input",
+    "controllerProps": {
+      "value": 25,
+      "type": "number",
+      "min": 0,
+      "max": 100,
+      "textAlign": "right"
+    }
+  },
+  {
+    "key": "prio",
+    "title": "Process Priority",
+    "description": "Scheduling priority for the inference worker and its CPU threads.",
+    "controllerType": "dropdown",
+    "controllerProps": {
+      "value": "0",
+      "options": [
+        {
+          "value": "-1",
+          "name": "Low"
+        },
+        {
+          "value": "0",
+          "name": "Normal"
+        },
+        {
+          "value": "1",
+          "name": "Medium"
+        },
+        {
+          "value": "2",
+          "name": "High"
+        }
+      ]
+    }
+  },
+  {
     "key": "ctx_shift",
     "title": "Context Shift",
     "description": "Allow model to cut text in the beginning to accommodate new text in its memory",
@@ -266,7 +306,7 @@
   {
     "key": "parallel",
     "title": "Parallel Sequences",
-    "description": "Number of parallel sequences to decode (0 = llama.cpp default). Jan reserves no slot of its own: chat, Cowork and background requests all share slot 0 and their KV caches are parked and restored per conversation.",
+    "description": "Number of parallel sequences to decode (0 = llama.cpp default). Chat, Cowork and background requests share slot 0. LlamaChat saves and restores their KV caches per conversation.",
     "controllerType": "input",
     "controllerProps": {
       "value": 1,

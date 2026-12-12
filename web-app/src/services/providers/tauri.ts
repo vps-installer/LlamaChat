@@ -78,6 +78,7 @@ export class TauriProvidersService extends DefaultProvidersService {
                 id: model.id,
                 model: model.id,
                 name: model.name,
+                quant_type: model.quant_type,
                 displayName: model.name,
                 description: model.description,
                 capabilities,

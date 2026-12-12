@@ -126,10 +126,14 @@ export function splitHtmlArtifacts(content: string): MarkdownSegment[] {
 export function getModelDisplayName(model: Model): string {
   // Some converters put only "Hf" in general.name. Older imports
   // persisted this placeholder. Keep the model id and thread links intact.
-  if (/^hf$/i.test(model.displayName?.trim() ?? '')) {
-    return model.id.split(/[\\/]/).pop()?.replace(/\.gguf$/i, '') || model.id
+  const displayName = /^hf$/i.test(model.displayName?.trim() ?? '')
+    ? model.id.split(/[\\/]/).pop()?.replace(/\.gguf$/i, '') || model.id
+    : model.displayName || model.id
+  const quant = model.quant_type
+  if (quant && !displayName.toLowerCase().includes(quant.toLowerCase())) {
+    return `${displayName} · ${quant}`
   }
-  return model.displayName || model.id
+  return displayName
 }
 
 export function getProviderLogo(provider: string) {

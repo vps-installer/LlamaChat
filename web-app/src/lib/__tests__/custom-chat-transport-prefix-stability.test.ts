@@ -12,6 +12,7 @@ const h = vi.hoisted(() => ({
   getRelevantTools: vi.fn(),
   getModelProps: vi.fn(),
   assistantParameters: null as Record<string, unknown> | null,
+  assistantId: undefined as string | undefined,
   providerId: 'openai',
   serviceHub: null as unknown,
   predefinedRemote: false,
@@ -55,7 +56,7 @@ const provider = {
   models: [{ id: 'gpt', capabilities: ['tools'] }],
   settings: [] as Array<{ key: string; controller_props: { value: boolean } }>,
 }
-const selectedModel = { id: 'gpt', capabilities: ['tools'] }
+const selectedModel: Model = { id: 'gpt', capabilities: ['tools'] }
 
 vi.mock('@/hooks/useServiceHub', () => ({
   useServiceStore: { getState: () => ({ serviceHub: h.serviceHub }) },
@@ -78,7 +79,7 @@ vi.mock('@/hooks/useAssistant', () => ({
   useAssistant: {
     getState: () => ({
       currentAssistant: h.assistantParameters
-        ? { parameters: h.assistantParameters }
+        ? { id: h.assistantId, parameters: h.assistantParameters }
         : null,
     }),
   },
@@ -167,6 +168,8 @@ describe('CustomChatTransport prompt-prefix stability across turns', () => {
     h.servers = ['srv']
     h.providerId = 'openai'
     h.assistantParameters = null
+    h.assistantId = undefined
+    selectedModel.settings = undefined
     h.getModelProps.mockReset()
     provider.provider = 'openai'
     provider.settings = []
@@ -211,6 +214,26 @@ describe('CustomChatTransport prompt-prefix stability across turns', () => {
     expect(
       JSON.stringify(secondMessages.slice(0, firstMessages.length))
     ).toBe(JSON.stringify(firstMessages))
+  })
+
+  it('applies the Gemma profile after model defaults and preserves explicit assistant edits', async () => {
+    h.providerId = provider.provider = 'llamacpp'
+    h.assistantId = 'llamachat-direct'
+    h.assistantParameters = { top_k: 25 }
+    selectedModel.id = 'Gemma-4-E4B_q4_0'
+    selectedModel.settings = {
+      temperature: { controller_props: { value: 1.1 } },
+      top_k: { controller_props: { value: 7 } },
+    } as Model['settings']
+
+    const transport = new CustomChatTransport('Local assistant', 'thread-1')
+    await drain(await send(transport, [user('u1', 'hello')]))
+
+    expect(ModelFactory.createModel).toHaveBeenLastCalledWith(
+      selectedModel.id,
+      provider,
+      expect.objectContaining({ temperature: 0.6, top_k: 25, thinking_budget_tokens: 0 })
+    )
   })
 
   it('trims history to the loaded llama.cpp context window before streaming', async () => {
