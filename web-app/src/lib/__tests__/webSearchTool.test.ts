@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const h = vi.hoisted(() => ({
+  enabled: true,
+  search: vi.fn(),
   webFetch: vi.fn(),
   mcp: {
     settings: { maxToolOutputChars: 40000 } as { maxToolOutputChars?: number },
@@ -8,12 +10,12 @@ const h = vi.hoisted(() => ({
 }))
 
 vi.mock('@janhq/tauri-plugin-websearch-api', () => ({
-  webSearch: vi.fn(),
+  webSearch: h.search,
   webFetch: h.webFetch,
 }))
 vi.mock('@/hooks/useWebSearchConfig', () => ({
   useWebSearchConfig: {
-    getState: () => ({ apiKeys: {}, endpoints: {}, searchProvider: 'default' }),
+    getState: () => ({ webSearchEnabled: h.enabled, apiKeys: {}, endpoints: {}, searchProvider: 'default' }),
   },
 }))
 vi.mock('@/hooks/useMCPServers', () => ({
@@ -39,6 +41,8 @@ const fetchText = async (maxOutputChars?: number) => {
 }
 
 beforeEach(() => {
+  h.enabled = true
+  h.search.mockReset()
   h.webFetch.mockReset()
   h.mcp.settings = { maxToolOutputChars: 40000 }
 })
@@ -216,4 +220,18 @@ describe('webOutputCap', () => {
     h.mcp.settings = { maxToolOutputChars: 0 }
     expect(webOutputCap(undefined)).toBeUndefined()
   })
+})
+
+it.each(['web_search', 'web_fetch'])('blocks %s before network access when off', async (tool) => {
+  h.enabled = false
+  const result = await executeWebTool(tool, { query: 'weather', url: 'https://example.com' })
+  expect(result.error).toMatch(/disabled/)
+  expect(h.search).not.toHaveBeenCalled()
+  expect(h.webFetch).not.toHaveBeenCalled()
+})
+
+it('allows search after explicit activation', async () => {
+  h.search.mockResolvedValue([])
+  await executeWebTool('web_search', { query: 'weather' })
+  expect(h.search).toHaveBeenCalledTimes(1)
 })

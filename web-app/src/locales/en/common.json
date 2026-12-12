@@ -1,4 +1,6 @@
 {
+  "webSearchOn": "Web search is on. Click to turn it off.",
+  "webSearchOff": "Enable web search. Queries will be sent to a search provider.",
   "htmlArtifact": {
     "code": "Code",
     "preview": "Preview",

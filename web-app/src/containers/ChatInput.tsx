@@ -2558,7 +2558,9 @@ const ChatInput = memo(function ChatInput({
                       <Button
                         variant="ghost"
                         size="icon-xs"
-                        className={cn(webSearchEnabled && 'text-primary')}
+                        aria-label={t('common:web_search')}
+                        aria-pressed={webSearchEnabled}
+                        className={cn(webSearchEnabled && 'bg-primary/10 text-primary')}
                         onClick={() => setWebSearchEnabled(!webSearchEnabled)}
                       >
                         <IconWorldSearch
@@ -2573,8 +2575,8 @@ const ChatInput = memo(function ChatInput({
                     <TooltipContent>
                       <p>
                         {webSearchEnabled
-                          ? t('common:web_search') + t('common:activeSuffix')
-                          : t('common:web_search')}
+                          ? t('common:webSearchOn')
+                          : t('common:webSearchOff')}
                       </p>
                     </TooltipContent>
                   </Tooltip>

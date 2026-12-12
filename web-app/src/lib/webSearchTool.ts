@@ -81,7 +81,8 @@ export async function executeWebTool(
   input: WebToolInput,
   options: { maxOutputChars?: number } = {}
 ): Promise<WebToolResult> {
-  const { apiKeys, endpoints, searchProvider } = useWebSearchConfig.getState()
+  const { apiKeys, endpoints, searchProvider, webSearchEnabled } = useWebSearchConfig.getState()
+  if (!webSearchEnabled) return { error: 'Web search is disabled.' }
   const apiKey = apiKeys[searchProvider] || undefined
   const endpoint = endpoints[searchProvider] || undefined
   try {

@@ -23,7 +23,7 @@
     "rememberFailed": "Could not save to memory"
   },
   "done": "Done",
-  "webSources": "{{count}} source(s)",
+  "webSources": "Sources · {{count}}",
   "reasoning": {
     "label": "Reasoning...",
     "thinking": "Thinking",
