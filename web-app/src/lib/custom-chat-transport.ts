@@ -1333,6 +1333,7 @@ export class CustomChatTransport implements ChatTransport<UIMessage> {
       messageId: string | undefined
     } & ChatRequestOptions
   ): Promise<ReadableStream<UIMessageChunk>> {
+    const requestStartedAt = Date.now()
     const threadId = this.threadId ?? options.chatId
     const myGeneration = ++this.streamGeneration
     useAppState
@@ -1636,7 +1637,11 @@ export class CustomChatTransport implements ChatTransport<UIMessage> {
       },
     })
 
-    const stepMetadata = createStepMetadata()
+    const stepMetadata = createStepMetadata({
+      requestStartedAt,
+      contextLimit: maxContextTokens || Number(selectedModel?.settings?.ctx_len?.controller_props?.value),
+      modelId,
+    })
 
     const uiStream = result.toUIMessageStream({
       // Usage and token speed, assembled by the one implementation every

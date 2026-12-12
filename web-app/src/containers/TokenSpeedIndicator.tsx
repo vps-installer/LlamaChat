@@ -1,7 +1,7 @@
 import { useTranslation } from '@/i18n/react-i18next-compat'
-import { memo } from 'react'
+import { memo, useState } from 'react'
 import { toNumber } from '@/utils/number'
-import { Gauge } from 'lucide-react'
+import { Copy, Gauge } from 'lucide-react'
 import { useInterfaceSettings } from '@/hooks/useInterfaceSettings'
 import {
   Popover,
@@ -9,18 +9,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 
-interface TokenUsage {
-  inputTokens?: number
-  outputTokens?: number
-  totalTokens?: number
-}
-
-interface TokenSpeedMeta {
-  tokenSpeed: number
-  promptSpeed?: number
-  tokenCount?: number
-  durationMs?: number
-}
+import type { StepMetadata, TokenSpeedMeta } from '@/lib/stepMetadata'
 
 interface TokenSpeedIndicatorProps {
   metadata?: Record<string, unknown>
@@ -29,6 +18,9 @@ interface TokenSpeedIndicatorProps {
 
 export const TokenSpeedIndicator = memo(
   ({ metadata, streaming }: TokenSpeedIndicatorProps) => {
+    const [copyState, setCopyState] = useState<'idle' | 'done' | 'error'>(
+      'idle'
+    )
     const russian = useTranslation().i18n?.language === 'ru'
     const showTokenSpeed = useInterfaceSettings((s) => s.showTokenSpeed)
 
@@ -44,7 +36,7 @@ export const TokenSpeedIndicator = memo(
     if (streaming) return null
 
     const persisted = metadata?.tokenSpeed as TokenSpeedMeta | undefined
-    const usage = metadata?.usage as TokenUsage | undefined
+    const usage = metadata?.usage as StepMetadata['usage'] | undefined
     const rawSpeed = toNumber(persisted?.tokenSpeed ?? 0)
     const displaySpeed = Math.round(rawSpeed)
     const displayTokenCount = usage?.outputTokens ?? persisted?.tokenCount ?? 0
@@ -52,60 +44,104 @@ export const TokenSpeedIndicator = memo(
 
     if (displaySpeed === 0 && displayTokenCount === 0) return null
 
-    if (showTokenSpeed) {
-      return (
-        <div className="flex items-center gap-2 text-muted-foreground text-xs">
-          {displaySpeed > 0 && (
-            <div className="flex items-center gap-1">
-              <Gauge size={16} />
-              <span>{displaySpeed} {russian ? 'ток/с' : 'tokens/sec'}</span>
-            </div>
-          )}
-          {displayTokenCount > 0 && (
-            <span className="text-muted-foreground">
-              ({displayTokenCount} {russian ? 'ток.' : 'tokens'})
-            </span>
-          )}
-        </div>
-      )
+    const label = (ru: string, en: string) => (russian ? ru : en)
+    const unit = label('ток/с', 'tokens/sec')
+    const title = label('Статистика ответа', 'Response statistics')
+    const seconds = (ms?: number) =>
+      ms == null ? '—' : (ms / 1000).toFixed(3) + label(' с', ' s')
+    const rate = (n?: number) => (n && n > 0 ? n.toFixed(2) + ' ' + unit : '—')
+    const used = persisted?.contextTokens
+    const limit = persisted?.contextLimit
+    const rows: [string, string | number][] = [
+      [label('Генерация', 'Generation'), rate(rawSpeed)],
+      [label('Обработка запроса', 'Prompt processing'), rate(promptSpeed)],
+      [
+        label('Первый токен (TTFT)', 'First token (TTFT)'),
+        seconds(persisted?.ttftMs),
+      ],
+      [label('Полное время', 'Total time'), seconds(persisted?.elapsedMs)],
+      [label('Входные токены', 'Input tokens'), usage?.inputTokens ?? '—'],
+      [label('Выходные токены', 'Output tokens'), displayTokenCount],
+      [label('Рассуждения', 'Reasoning tokens'), usage?.reasoningTokens ?? '—'],
+      [label('Текст ответа', 'Answer tokens'), usage?.answerTokens ?? '—'],
+      [
+        label('Контекст', 'Context'),
+        used != null && limit
+          ? `${used} / ${limit} (${((100 * used) / limit).toFixed(1)}%)`
+          : '—',
+      ],
+    ]
+    if (persisted?.modelId)
+      rows.unshift([label('Модель', 'Model'), persisted.modelId])
+
+    const copy = async () => {
+      try {
+        await navigator.clipboard.writeText(
+          rows.map(([key, value]) => `${key}: ${value}`).join('\n')
+        )
+        setCopyState('done')
+      } catch {
+        setCopyState('error')
+      }
     }
 
     return (
-      <Popover>
+      <Popover onOpenChange={() => setCopyState('idle')}>
         <PopoverTrigger asChild>
           <button
             type="button"
-            aria-label="Token speed details"
-            className="text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
+            aria-label={title}
+            title={title}
+            className="flex items-center gap-1 text-xs text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
           >
             <Gauge size={16} />
+            {showTokenSpeed && displaySpeed > 0 && (
+              <span>
+                {displaySpeed} {unit}
+              </span>
+            )}
+            {showTokenSpeed && displayTokenCount > 0 && (
+              <span>
+                ({displayTokenCount} {label('ток.', 'tokens')})
+              </span>
+            )}
           </button>
         </PopoverTrigger>
-        <PopoverContent align="start" className="w-auto p-3 text-xs">
-          <div className="flex flex-col gap-1">
-            {rawSpeed > 0 && (
-              <div className="flex items-center justify-between gap-4">
-                <span className="text-muted-foreground">Generation</span>
-                <span className="font-mono">{rawSpeed.toFixed(2)} tps</span>
+        <PopoverContent
+          aria-label={title}
+          align="start"
+          collisionPadding={8}
+          className="w-80 max-w-[calc(100vw-16px)] max-h-[var(--radix-popover-content-available-height)] overflow-auto p-3 text-xs"
+        >
+          <h3 className="mb-2 text-sm font-medium">{title}</h3>
+          <dl className="space-y-1.5 select-text">
+            {rows.map(([key, value]) => (
+              <div
+                key={key}
+                className="flex items-baseline justify-between gap-3"
+              >
+                <dt className="shrink-0 text-muted-foreground">{key}</dt>
+                <dd className="text-right font-mono break-all">{value}</dd>
               </div>
-            )}
-            {promptSpeed && promptSpeed > 0 && (
-              <div className="flex items-center justify-between gap-4">
-                <span className="text-muted-foreground">Reading</span>
-                <span className="font-mono">{promptSpeed.toFixed(2)} tps</span>
-              </div>
-            )}
-            {displayTokenCount > 0 && (
-              <div className="flex items-center justify-between gap-4">
-                <span className="text-muted-foreground">Tokens</span>
-                <span className="font-mono">{displayTokenCount}</span>
-              </div>
-            )}
-          </div>
+            ))}
+          </dl>
+          <button
+            type="button"
+            onClick={copy}
+            aria-live="polite"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-md border p-2 hover:bg-muted"
+          >
+            <Copy size={14} />
+            {copyState === 'done'
+              ? label('Скопировано', 'Copied')
+              : copyState === 'error'
+                ? label('Ошибка. Повторить', 'Copy failed. Retry')
+                : label('Копировать статистику', 'Copy statistics')}
+          </button>
         </PopoverContent>
       </Popover>
     )
   }
 )
 
-export default memo(TokenSpeedIndicator)
+export default TokenSpeedIndicator

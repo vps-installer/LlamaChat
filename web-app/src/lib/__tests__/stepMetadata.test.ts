@@ -43,6 +43,7 @@ describe('createStepMetadata', () => {
     expect(out?.usage).toEqual({
       inputTokens: 900,
       outputTokens: 60,
+      answerTokens: 60,
       totalTokens: 960,
     })
     expect(out?.finishReason).toBe('stop')
@@ -82,4 +83,37 @@ describe('createStepMetadata', () => {
     expect(meta.onPart({ type: 'text-delta' })).toBeUndefined()
     expect(meta.onPart({ type: 'finish-step' })).toBeUndefined()
   })
+})
+
+it('times actual content and keeps context separate from cumulative usage', () => {
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(1200)
+  try {
+    const meta = createStepMetadata({ requestStartedAt: 1000, contextLimit: 8192 })
+    meta.onPart({ type: 'reasoning-start' })
+    meta.onPart({ type: 'reasoning-delta', text: '' })
+    clock.mockReturnValue(1500)
+    meta.onPart({ type: 'reasoning-delta', text: 'a' })
+    clock.mockReturnValue(3200)
+    meta.onPart({ type: 'text-delta', text: 'b' })
+    meta.onPart({
+      type: 'finish-step',
+      usage: { inputTokens: 500, outputTokens: 100, outputTokenDetails: { reasoningTokens: 65 } },
+    })
+    const out = meta.onPart(finish({ inputTokens: 800, outputTokens: 110 }))
+    expect(out?.tokenSpeed).toMatchObject({
+      elapsedMs: 2200, ttftMs: 500, contextLimit: 8192, contextTokens: 600,
+    })
+    expect(out?.usage).toMatchObject({ reasoningTokens: 65, answerTokens: 35 })
+  } finally {
+    clock.mockRestore()
+  }
+})
+
+it('does not pass synthetic zeros off as measured reasoning', () => {
+  const meta = createStepMetadata()
+  meta.onPart({ type: 'reasoning-delta', text: 'a' })
+  meta.onPart({ type: 'finish-step', usage: { outputTokens: 17, reasoningTokens: 0 } })
+  const out = meta.onPart(finish({ outputTokens: 17 }))
+  expect(out?.usage.reasoningTokens).toBeUndefined()
+  expect(out?.usage.answerTokens).toBeUndefined()
 })
