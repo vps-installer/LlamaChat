@@ -9,7 +9,6 @@
   "sendMessage": "Отправить сообщение",
   "newConversation": "Новый диалог",
   "clearHistory": "Очистить историю",
-  "webSources": "Источники · {{count}}",
   "done": "Готово",
   "reasoning": {
     "label": "Рассуждения…",

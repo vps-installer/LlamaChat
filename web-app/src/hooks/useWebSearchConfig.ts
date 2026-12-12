@@ -67,7 +67,7 @@ type WebSearchConfigState = {
 export const useWebSearchConfig = create<WebSearchConfigState>()(
   persist(
     (set, get) => ({
-      webSearchEnabled: false,
+      webSearchEnabled: true,
       searchProvider: DEFAULT_SEARCH_PROVIDER,
       apiKeys: {},
       endpoints: {},
@@ -95,19 +95,10 @@ export const useWebSearchConfig = create<WebSearchConfigState>()(
       skipHydration: true,
       // Never write API keys to plaintext settings.json; they live in the keyring.
       partialize: (state) => ({
-        // Old builds persisted true by default. Search permission lasts only
-        // for the running session, independent of provider preferences.
+        webSearchEnabled: state.webSearchEnabled,
         searchProvider: state.searchProvider,
         endpoints: state.endpoints,
       }),
-      merge: (saved, current) => {
-        const prefs = saved as Partial<WebSearchConfigState> | undefined
-        return {
-          ...current,
-          searchProvider: prefs?.searchProvider ?? current.searchProvider,
-          endpoints: prefs?.endpoints ?? current.endpoints,
-        }
-      },
       onRehydrateStorage: () => (state) => {
         if (!state) return
         for (const provider of WEB_SEARCH_PROVIDERS) {
