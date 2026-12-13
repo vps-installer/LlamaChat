@@ -6,13 +6,20 @@ on:
     # Batch application changes. Update this marker once per installer.
     paths:
       - '.github/windows-build.txt'
+      - '.github/workflows/llamachat-build-windows.yml'
 permissions:
   contents: read
 concurrency:
   group: llamachat-windows-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
+  cancel-only:
+    if: github.event.head_commit.message == 'Cancel superseded Windows build'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo 'Previous build cancelled by workflow concurrency'
   build:
+    if: github.event_name != 'push' || github.event.head_commit.message != 'Cancel superseded Windows build'
     runs-on: windows-2022
     timeout-minutes: 360
     steps:
