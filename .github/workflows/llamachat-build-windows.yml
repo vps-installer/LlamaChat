@@ -6,20 +6,13 @@ on:
     # Batch application changes. Update this marker once per installer.
     paths:
       - '.github/windows-build.txt'
-      - '.github/workflows/llamachat-build-windows.yml'
 permissions:
   contents: read
 concurrency:
   group: llamachat-windows-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  cancel-only:
-    if: github.event.head_commit.message == 'Cancel superseded Windows build'
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo 'Previous build cancelled by workflow concurrency'
   build:
-    if: github.event_name != 'push' || github.event.head_commit.message != 'Cancel superseded Windows build'
     runs-on: windows-2022
     timeout-minutes: 360
     steps:
@@ -88,7 +81,7 @@ jobs:
       - name: Configure unsigned NSIS build
         shell: pwsh
         run: |
-          node -e "const fs=require('fs');const p='src-tauri/tauri.windows.conf.json';const c=JSON.parse(fs.readFileSync(p));c.bundle.targets=['nsis'];c.bundle.resources.push('resources/voice/*');delete c.bundle.windows.signCommand;fs.writeFileSync(p,JSON.stringify(c,null,2));"
+          node -e "const fs=require('fs');const p='src-tauri/tauri.windows.conf.json';const c=JSON.parse(fs.readFileSync(p));c.bundle.targets=['nsis'];c.bundle.resources.push('resources/voice/*','resources/piper/**/*');delete c.bundle.windows.signCommand;fs.writeFileSync(p,JSON.stringify(c,null,2));"
           node -e "const fs=require('fs');const p='src-tauri/tauri.conf.json';const c=JSON.parse(fs.readFileSync(p));c.bundle.createUpdaterArtifacts=false;fs.writeFileSync(p,JSON.stringify(c,null,2));"
       - name: Build JavaScript dependencies
         shell: bash
@@ -106,9 +99,11 @@ jobs:
           JAN_ENGINE_VARIANT: vulkan
           JAN_ENGINE_REQUIRE_SIGNING: '0'
           JAN_ENGINE_BUILD_DIR: 'C:\jan-engine'
-      - name: Stage local voice engine and model
+      - name: Stage local speech engines and models
         shell: pwsh
-        run: ./src-tauri/build-utils/stage-voice-windows.ps1
+        run: |
+          ./src-tauri/build-utils/stage-voice-windows.ps1
+          ./src-tauri/build-utils/stage-piper-windows.ps1
       - name: Build desktop installer
         shell: bash
         run: yarn build
@@ -133,6 +128,24 @@ jobs:
           & $whisper --model $model --file "$voiceTest.wav" --language auto --threads 4 --no-gpu --output-txt --output-file $voiceTest
           if ($LASTEXITCODE -ne 0 -or !(Test-Path "$voiceTest.txt")) { throw 'Bundled Whisper failed' }
           if ((Get-Content -Raw "$voiceTest.txt") -notmatch 'country') { throw 'Bundled Whisper did not recognize the expected speech' }
+          $piper = Join-Path $dest 'resources/piper'
+          $piperExe = Join-Path $piper 'piper.exe'
+          $phonemes = Join-Path $piper 'espeak-ng-data'
+          $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+          foreach ($sample in @(
+            @{ Model = 'pl_PL-gosia-medium.onnx'; Text = 'Gdzie jest przystanek? Czy mogę zapłacić kartą?' },
+            @{ Model = 'ru_RU-denis-medium.onnx'; Text = 'Где остановка? Можно заплатить картой?' }
+          )) {
+            $audio = Join-Path $env:RUNNER_TEMP "$($sample.Model).wav"
+            $sample.Text | & $piperExe --model (Join-Path $piper $sample.Model) --espeak_data $phonemes --output_file $audio
+            if ($LASTEXITCODE -ne 0 -or !(Test-Path $audio)) { throw "Piper failed for $($sample.Model)" }
+            $wav = [System.IO.File]::ReadAllBytes($audio)
+            if ($wav.Length -lt 22050 -or [Text.Encoding]::ASCII.GetString($wav, 0, 4) -ne 'RIFF' -or
+                [Text.Encoding]::ASCII.GetString($wav, 8, 8) -ne 'WAVEfmt ' -or [Text.Encoding]::ASCII.GetString($wav, 36, 4) -ne 'data' -or
+                [BitConverter]::ToUInt32($wav, 40) -ne ($wav.Length - 44)) {
+              throw "Invalid Piper WAV for $($sample.Model)"
+            }
+          }
           $app = Start-Process -FilePath "$dest/LlamaChat.exe" -PassThru
           try {
             Start-Sleep -Seconds 20

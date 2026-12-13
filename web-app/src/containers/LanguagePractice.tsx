@@ -1,12 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from '@tanstack/react-router'
+import { useThreads } from '@/hooks/useThreads'
+import { useModelProvider } from '@/hooks/useModelProvider'
+import { SESSION_STORAGE_PREFIX } from '@/constants/chat'
 import { Languages } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar'
 import { useLanguagePractice } from '@/hooks/useLanguagePractice'
-import { POLISH_STARTER, cardKey, dueVocabulary, lessonSlot, parseVocabulary, reviewCard, type VocabularyCard } from '@/lib/languagePractice'
-import { lessonPause, speakLessonLine, isLessonSpeaking, setLessonSpeaking } from '@/lib/lessonSpeech'
+import { POLISH_STARTER, cardKey, dueVocabulary, lessonSlot, parseVocabulary, reviewCard, tutorPrompt, type VocabularyCard } from '@/lib/languagePractice'
+import { lessonPause, speakPracticeLine, findPracticeVoice, isLessonSpeaking, setLessonSpeaking } from '@/lib/lessonSpeech'
+import { neuralVoices } from '@/lib/neuralSpeech'
 import { VoiceInputButton } from './VoiceInputButton'
 
 const field = 'rounded-md border bg-background px-2 py-1.5'
@@ -14,6 +19,7 @@ const fileLimit = 1024 * 1024
 
 export function LanguagePractice() {
   const { settings, cards, setSettings, setCards } = useLanguagePractice()
+  const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([])
   const [playing, setPlaying] = useState(false)
@@ -21,6 +27,8 @@ export function LanguagePractice() {
   const [quiz, setQuiz] = useState<VocabularyCard[]>([])
   const [answer, setAnswer] = useState('')
   const [revealed, setRevealed] = useState(false)
+  const quizActive = useRef(false)
+  const tutorStarting = useRef(false)
   const playback = useRef<AbortController | null>(null)
 
   const play = useRef(playLesson)
@@ -29,21 +37,24 @@ export function LanguagePractice() {
     const store = useLanguagePractice.getState()
     const { settings } = store
     const engine = window.speechSynthesis
-    if (!engine || isLessonSpeaking() || engine.speaking || engine.pending) {
+    if (isLessonSpeaking() || engine?.speaking || engine?.pending || (mode === 'lesson' && quizActive.current)) {
       toast.info('Озвучка занята или недоступна')
       return
     }
-    const localVoices = engine.getVoices().filter((voice) => voice.localService)
-    const study = localVoices.find((voice) => voice.voiceURI === settings.studyVoice)
-    const translation = localVoices.find((voice) => voice.voiceURI === settings.translationVoice)
+    const study = findPracticeVoice(settings.studyVoice)
+    const translation = findPracticeVoice(settings.translationVoice)
     if ((mode !== 'translation' && !study) || (mode !== 'study' && !translation)) {
       toast.error('Выбери установленные локальные голоса для занятия')
       return
     }
-    const lesson = dueVocabulary(
-      [...store.cards].sort((a, b) => (a.lastHeard ?? 0) - (b.lastHeard ?? 0)),
-      Date.now(), settings.count
-    )
+    const ordered = [...store.cards].sort((a, b) => (a.lastHeard ?? 0) - (b.lastHeard ?? 0))
+    const lesson = dueVocabulary(ordered, Date.now(), settings.count)
+    if (settings.shuffle) {
+      for (let index = lesson.length - 1; index > 0; index--) {
+        const swap = Math.floor(Math.random() * (index + 1))
+        ;[lesson[index], lesson[swap]] = [lesson[swap], lesson[index]]
+      }
+    }
     if (mode === 'lesson' && !lesson.length) {
       toast.info('На сегодня нет слов к повторению')
       return
@@ -57,7 +68,7 @@ export function LanguagePractice() {
       action: { label: 'Остановить', onClick: () => controller.abort() },
     })
     const { signal } = controller
-    const speak = (text: string, voice: SpeechSynthesisVoice) => speakLessonLine(text, voice, settings.rate, signal)
+    const speak = (text: string, voice: NonNullable<ReturnType<typeof findPracticeVoice>>) => speakPracticeLine(text, voice, settings.rate, signal)
     try {
       if (mode === 'study' && study) await speak(store.cards[0]?.term ?? study.name, study)
       if (mode === 'translation' && translation) await speak(store.cards[0]?.translation ?? translation.name, translation)
@@ -86,6 +97,61 @@ export function LanguagePractice() {
     }
   }
 
+  const startQuiz = useRef(() => {
+    if (quizActive.current || isLessonSpeaking()) {
+      toast.info('Сначала закончи текущее занятие')
+      return
+    }
+    const current = useLanguagePractice.getState()
+    const due = dueVocabulary(current.cards, Date.now(), current.settings.count)
+    if (!due.length) {
+      toast.info('Сейчас нет слов к повторению')
+      return
+    }
+    quizActive.current = true
+    setQuiz(due)
+    setOpen(true)
+  })
+
+  async function startTutor() {
+    if (tutorStarting.current || quizActive.current || isLessonSpeaking()) {
+      toast.info('Сначала закончи текущее занятие')
+      return
+    }
+    const { selectedModel, selectedProvider } = useModelProvider.getState()
+    const current = useLanguagePractice.getState()
+    const voice = findPracticeVoice(current.settings.studyVoice)
+    const language = voice?.lang
+    if (!language || !current.cards.length || selectedProvider !== 'llamacpp' || !selectedModel) {
+      toast.info('Для разговора выбери голос изучаемого языка, добавь слова и выбери локальную GGUF-модель')
+      return
+    }
+    tutorStarting.current = true
+    try {
+      const due = dueVocabulary(current.cards, Date.now(), current.settings.count)
+      const words = (due.length ? due : current.cards.slice(0, current.settings.count))
+      const thread = await useThreads.getState().createThread({ id: selectedModel.id, provider: 'llamacpp' }, 'Языковая практика')
+      current.addTutorThread(thread.id, !!current.settings.speakTutorReplies, !!current.settings.sendTutorDictation)
+      sessionStorage.setItem(`${SESSION_STORAGE_PREFIX.INITIAL_MESSAGE}${thread.id}`, JSON.stringify({
+        text: tutorPrompt(words, language),
+      }))
+      setOpen(false)
+      await navigate({ to: '/threads/$threadId', params: { threadId: thread.id } })
+    } catch {
+      toast.error('Не удалось открыть разговорную практику')
+    } finally {
+      tutorStarting.current = false
+    }
+  }
+  const tutor = useRef(startTutor)
+
+  function closeQuiz() {
+    quizActive.current = false
+    setQuiz([])
+    setAnswer('')
+    setRevealed(false)
+  }
+
   useEffect(() => {
     const engine = window.speechSynthesis
     const refresh = () => setVoices(engine?.getVoices().filter((voice) => voice.localService) ?? [])
@@ -94,10 +160,28 @@ export function LanguagePractice() {
     function checkSchedule() {
       const current = useLanguagePractice.getState()
       if (!current.settings.enabled) return
-      const slot = lessonSlot(new Date(), current.settings.time, current.settings.weekdaysOnly)
-      if (!slot || slot === current.lastSlot) return
-      current.markSlot(slot)
-      void play.current('lesson')
+      const { time, quizTime, tutorTime, reminderTime, reminderText, weekdaysOnly } = current.settings
+      const now = new Date()
+      const listen = lessonSlot(now, time, weekdaysOnly)
+      if (listen && listen !== current.lastSlot) {
+        current.markSlot(listen)
+        void play.current('lesson')
+      }
+      const actions = [
+        { id: 'quiz', time: quizTime, run: startQuiz.current },
+        { id: 'tutor', time: tutorTime, run: tutor.current },
+        { id: 'reminder', time: reminderTime, run: () => { if (reminderText?.trim()) toast(reminderText.trim()) } },
+      ]
+      for (const action of actions) {
+        const slot = lessonSlot(now, action.time ?? '', weekdaysOnly)
+        if (!slot || slot === current.activitySlots[action.id]) continue
+        current.markActivity(action.id, slot)
+        if (action.id === 'reminder') action.run()
+        else toast(action.id === 'quiz' ? 'Пора повторить слова' : 'Пора начать разговорную практику', {
+          duration: 30000,
+          action: { label: 'Начать', onClick: () => { void action.run() } },
+        })
+      }
     }
     const interval = setInterval(checkSchedule, 1000)
     return () => {
@@ -135,7 +219,10 @@ export function LanguagePractice() {
     setQuiz(quiz.slice(1))
     setAnswer('')
     setRevealed(false)
-    if (quiz.length === 1) toast.success('Повторение завершено')
+    if (quiz.length === 1) {
+      quizActive.current = false
+      toast.success('Повторение завершено')
+    }
   }
 
   const change = (patch: Partial<typeof settings>) => setSettings({ ...settings, ...patch })
@@ -150,7 +237,7 @@ export function LanguagePractice() {
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarMenu>
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog open={open} onOpenChange={(value) => { setOpen(value); if (!value) closeQuiz() }}>
         <DialogContent>
           <DialogTitle>Языковые занятия</DialogTitle>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -159,11 +246,12 @@ export function LanguagePractice() {
                 {key === 'studyVoice' ? 'Голос изучаемого языка' : 'Голос перевода'}
                 <select className={field} value={settings[key]} onChange={(event) => change({ [key]: event.target.value })}>
                   <option value="">Выбери локальный голос</option>
+                  {neuralVoices.map((voice) => <option key={voice.id} value={`piper:${voice.id}`}>{voice.lang} · {voice.name} (Piper)</option>)}
                   {voices.map((voice) => <option key={voice.voiceURI} value={voice.voiceURI}>{voice.lang} · {voice.name}</option>)}
                 </select>
               </label>
             ))}
-            <label className="grid gap-1">Время по Windows
+            <label className="grid gap-1">Время озвучки по Windows
               <input className={field} type="time" value={settings.time} onChange={(e) => change({ time: e.target.value })} />
             </label>
             <label className="grid gap-1">Повтор
@@ -187,6 +275,42 @@ export function LanguagePractice() {
               Автозапуск в открытом приложении
             </label>
           </div>
+          <details className="rounded-md border p-3">
+            <summary className="cursor-pointer">Дополнительное расписание и режимы</summary>
+            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+              <label className="grid gap-1">Напомнить о проверке слов
+                <input className={field} type="time" value={settings.quizTime ?? ''} onChange={(e) => change({ quizTime: e.target.value })} />
+              </label>
+              <label className="grid gap-1">Напомнить о разговорной практике
+                <input className={field} type="time" value={settings.tutorTime ?? ''} onChange={(e) => change({ tutorTime: e.target.value })} />
+              </label>
+              <label className="grid gap-1">Время текстового напоминания
+                <input className={field} type="time" value={settings.reminderTime ?? ''} onChange={(e) => change({ reminderTime: e.target.value })} />
+              </label>
+              <label className="grid gap-1">Текст напоминания
+                <input className={field} maxLength={300} value={settings.reminderText ?? ''} onChange={(e) => change({ reminderText: e.target.value })} />
+              </label>
+              <label className="flex items-center gap-2">
+                <input type="checkbox" checked={!!settings.shuffle} onChange={(e) => change({ shuffle: e.target.checked })} />
+                Перемешивать слова перед озвучкой
+              </label>
+              <label className="grid gap-1">Голос кнопки озвучки в обычном чате
+                <select className={field} value={settings.chatVoice ?? ''} onChange={(e) => change({ chatVoice: e.target.value })}>
+                  <option value="">Автоматически выбирать голос Windows</option>
+                  {neuralVoices.map((voice) => <option key={voice.id} value={`piper:${voice.id}`}>{voice.lang} · {voice.name} (Piper)</option>)}
+                  {voices.map((voice) => <option key={voice.voiceURI} value={voice.voiceURI}>{voice.lang} · {voice.name}</option>)}
+                </select>
+              </label>
+              <label className="flex items-center gap-2">
+                <input type="checkbox" checked={!!settings.speakTutorReplies} onChange={(e) => change({ speakTutorReplies: e.target.checked })} />
+                Озвучивать ответы в новом чате преподавателя
+              </label>
+              <label className="flex items-center gap-2">
+                <input type="checkbox" checked={!!settings.sendTutorDictation} onChange={(e) => change({ sendTutorDictation: e.target.checked })} />
+                Отправлять распознанный ответ сразу в новом чате преподавателя
+              </label>
+            </div>
+          </details>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" disabled={playing} onClick={() => void play.current('study')}>Проверить голос слов</Button>
             <Button variant="outline" disabled={playing} onClick={() => void play.current('translation')}>Проверить голос перевода</Button>
@@ -221,20 +345,23 @@ export function LanguagePractice() {
               {revealed ? (
                 <>
                   <p className="font-medium">{quiz[0].term}</p>
+                  {answer.trim() && <p className="text-sm text-muted-foreground">
+                    {answer.normalize('NFC').trim().toLowerCase().replace(/\p{P}+$/u, '') === quiz[0].term.normalize('NFC').trim().toLowerCase().replace(/\p{P}+$/u, '')
+                      ? 'Ответ совпал с карточкой' : 'Ответ отличается от карточки. Оцени, подходит ли он по смыслу.'}
+                  </p>}
                   <div className="flex gap-2">
                     <Button onClick={() => grade(true)}>Вспомнил</Button>
                     <Button variant="outline" onClick={() => grade(false)}>Не вспомнил</Button>
                   </div>
                 </>
               ) : <Button variant="outline" onClick={() => setRevealed(true)}>Показать ответ</Button>}
-              <Button variant="ghost" onClick={() => { setQuiz([]); setAnswer(''); setRevealed(false) }}>Закончить повторение</Button>
+              <Button variant="ghost" onClick={closeQuiz}>Закончить повторение</Button>
             </section>
           ) : (
-            <Button variant="outline" disabled={!cards.length || playing} onClick={() => {
-              const due = dueVocabulary(cards, Date.now(), settings.count)
-              if (due.length) setQuiz(due)
-              else toast.info('На сегодня нет слов к повторению')
-            }}>Проверить себя</Button>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" disabled={!cards.length || playing} onClick={startQuiz.current}>Проверить себя</Button>
+              <Button variant="outline" disabled={!cards.length || playing} onClick={() => void startTutor()}>Разговорная практика</Button>
+            </div>
           )}
         </DialogContent>
       </Dialog>

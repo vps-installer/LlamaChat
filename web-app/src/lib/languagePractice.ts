@@ -57,3 +57,9 @@ Czy mogę zapłacić kartą?;Можно заплатить картой?
 Szukam apteki;Я ищу аптеку
 O której godzinie odjeżdża pociąg?;Во сколько отправляется поезд?
 Potrzebuję pomocy;Мне нужна помощь`
+
+
+export function tutorPrompt(cards: VocabularyCard[], language: string) {
+  const words = cards.map(({ term, translation }) => ({ term, translation }))
+  return `Проведи короткую разговорную практику на языке ${language}. Сначала задай один простой вопрос и дождись ответа. В следующих репликах исправляй по одной существенной ошибке с кратким объяснением по-русски. Пиши короткими абзацами, удобными для озвучки. Используй приведённые пары слов как материал занятия. Не вызывай инструменты и веб-поиск. Словарь: ${JSON.stringify(words)}`
+}

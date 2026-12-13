@@ -1,3 +1,24 @@
+import { neuralVoices, playNeuralLine } from './neuralSpeech'
+
+export function findPracticeVoice(id: string) {
+  if (id.startsWith('piper:')) {
+    const voice = neuralVoices.find((option) => `piper:${option.id}` === id)
+    return voice ? { name: voice.name, lang: voice.lang, neural: voice.id } : undefined
+  }
+  const voice = window.speechSynthesis?.getVoices().find((option) => option.localService && option.voiceURI === id)
+  return voice ? { name: voice.name, lang: voice.lang, system: voice } : undefined
+}
+
+export function speakPracticeLine(
+  text: string,
+  voice: NonNullable<ReturnType<typeof findPracticeVoice>>,
+  rate: number,
+  signal: AbortSignal,
+) {
+  if (voice.neural) return playNeuralLine(text, voice.neural, rate, signal)
+  return speakLessonLine(text, voice.system, rate, signal)
+}
+
 let lessonSpeaking = false
 
 export function isLessonSpeaking() {

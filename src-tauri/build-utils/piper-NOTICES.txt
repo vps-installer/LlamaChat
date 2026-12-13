@@ -1,0 +1,17 @@
+Local speech components shipped as a separate Piper executable and its libraries.
+
+Piper 2023.11.14-2
+https://github.com/rhasspy/piper/tree/2023.11.14-2
+https://github.com/rhasspy/piper/releases/tag/2023.11.14-2
+
+Piper phonemization libraries and build sources
+https://github.com/rhasspy/piper-phonemize
+
+eSpeak NG (GPL), phonemization and language data
+https://github.com/espeak-ng/espeak-ng
+
+Microsoft ONNX Runtime (MIT)
+https://github.com/microsoft/onnxruntime
+
+Piper voice model cards and sources (Gosia and Denis)
+https://huggingface.co/rhasspy/piper-voices/tree/49a0d23f04e055f1766e5ad15ea2d121a90fa17a

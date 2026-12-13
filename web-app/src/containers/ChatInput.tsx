@@ -1,3 +1,5 @@
+import { useLanguagePractice } from '@/hooks/useLanguagePractice'
+import { stopTutorSpeech } from '@/lib/tutorSpeech'
 import { VoiceInputButton } from './VoiceInputButton'
 import { ChatMemory } from './ChatMemory'
 import { modelForProfile, profileFor, profileReasoning } from '@/lib/gemmaProfiles'
@@ -2383,8 +2385,16 @@ const ChatInput = memo(function ChatInput({
                 {IS_TAURI && !effectiveAgentMode && <ChatMemory prompt={prompt} />}
                 {IS_TAURI && IS_WINDOWS && !effectiveAgentMode && (
                   <VoiceInputButton key={scopeKey ?? currentThreadId ?? 'new'}
+                    onRecordStart={() => stopTutorSpeech(scopeKey ?? currentThreadId ?? '')}
                     onTranscript={(text) => {
                       const existing = usePrompt.getState().prompt.trimEnd()
+                      const threadId = scopeKey ?? currentThreadId ?? ''
+                      const practice = useLanguagePractice.getState()
+                      if (practice.tutorAutoSend[threadId] && !existing && !attachments.length
+                        && !isStreaming && !toolsRunning && selectedProvider === 'llamacpp') {
+                        void handleSendMessage(text)
+                        return
+                      }
                       setPrompt(existing ? `${existing} ${text}` : text)
                       textareaRef.current?.focus()
                     }} />

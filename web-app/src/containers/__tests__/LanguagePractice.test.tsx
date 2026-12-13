@@ -10,6 +10,7 @@ vi.mock('@/components/ui/sidebar', () => ({
   SidebarMenuButton: ({ children }: { children: ReactNode }) => <button>{children}</button>,
 }))
 vi.mock('../VoiceInputButton', () => ({ VoiceInputButton: () => null }))
+vi.mock('@tanstack/react-router', () => ({ useNavigate: () => vi.fn() }))
 
 afterEach(async () => {
   await act(async () => cleanup())
