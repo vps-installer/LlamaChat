@@ -21,6 +21,12 @@ LlamaChat runs local language models on Windows. The installer includes the infe
 
 Профили используют контекст 8192 и ограничение ответа 4096 токенов. Установите нужный GGUF до выбора профиля. При обновлении сохраняйте каталог данных, включая пользовательские файлы моделей. По умолчанию он находится в `%APPDATA%\LlamaChat\data`.
 
+## Локальная память и голос
+
+- **Память** открывается кнопкой закладки рядом с полем ввода. Здесь можно добавить, изменить или удалить заметку. Закладка под сообщением сохраняет его как заметку. Обычный чат со встроенным llama.cpp подставляет свежие заметки в пределах 2048 символов.
+- **Микрофон** записывает до 30 секунд. Повторное нажатие завершает запись. Встроенный Whisper распознаёт речь на компьютере и вставляет текст в поле ввода. Для записи потребуется разрешение Windows на доступ к микрофону.
+- **Динамик** под готовым ответом читает текст с помощью установленного локального голоса Windows. Для русского текста добавьте русский голос, если его ещё нет. Сетевые голоса не используются.
+
 ## English quick start
 
 Download the installer artifact from a successful [Windows build](https://github.com/vps-installer/LlamaChat/actions/workflows/llamachat-build-windows.yml). Sign in to GitHub to download artifacts. Extract the archive and verify the unsigned installer's SHA-256 against the build log. Install, choose **Import GGUF**, then select a local file and start a chat. Fast and Direct share the same Gemma 4 E4B Q4_0 / QAT model. Precision requires Q6_K. Click the generation speed to inspect and copy response statistics.

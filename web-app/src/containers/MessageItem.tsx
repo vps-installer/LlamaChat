@@ -1,3 +1,4 @@
+import { VoiceReadButton } from './VoiceReadButton'
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { memo, useState, useCallback, useEffect, useMemo } from 'react'
 import type { UIMessage, ChatStatus } from 'ai'
@@ -644,6 +645,7 @@ export const MessageItem = memo(
             <div className="flex items-center gap-1">
               {versionNav}
               <CopyButton text={getFullTextContent()} />
+              <RememberButton text={getFullTextContent()} />
 
               {onEdit &&
                 status !== CHAT_STATUS.STREAMING &&
@@ -693,6 +695,7 @@ export const MessageItem = memo(
             >
               {versionNav}
               <CopyButton text={getFullTextContent()} />
+              {IS_TAURI && IS_WINDOWS && !isStreaming && <VoiceReadButton text={getFullTextContent()} />}
               <RememberButton text={getFullTextContent()} />
 
               {onEdit && !isStreaming && (

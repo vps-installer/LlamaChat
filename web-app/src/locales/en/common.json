@@ -1,4 +1,28 @@
 {
+  "localVoice": {
+    "dictate": "Dictate (local, up to 30 seconds)",
+    "stopRecording": "Stop recording and transcribe",
+    "working": "Recognizing speech locally",
+    "noSpeech": "No speech was recognized.",
+    "recognitionFailed": "Could not transcribe the recording.",
+    "microphoneFailed": "Microphone unavailable. Check Windows microphone access.",
+    "read": "Read answer aloud",
+    "stopReading": "Stop reading",
+    "noLocalVoice": "Install a local Windows speech voice for the language of this answer."
+  },
+  "chatMemory": {
+    "title": "Memory",
+    "hint": "Save facts and preferences for future chats with the built-in engine. Only saved notes are recalled.",
+    "failed": "Could not access local memory.",
+    "noteName": "Note name",
+    "note": "What should LlamaChat remember?",
+    "save": "Save",
+    "back": "Back",
+    "delete": "Delete",
+    "confirmDelete": "Confirm deletion",
+    "add": "New note",
+    "empty": "No saved notes."
+  },
   "htmlArtifact": {
     "code": "Code",
     "preview": "Preview",

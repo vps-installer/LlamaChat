@@ -62,16 +62,17 @@ export async function deleteMemory(name: string): Promise<void> {
 
 /**
  * A filesystem-safe note name from a thread title. The store's names are file
- * stems, so everything but `[a-z0-9-]` collapses to hyphens; an unusable title
+ * stems, so separators collapse to hyphens and letters keep their script. An unusable title
  * falls back to a generic stem rather than failing the save.
  */
 export function slugifyMemoryName(title: string): string {
   const slug = title
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 60)
     .replace(/-+$/, '')
+  if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/.test(slug)) return `memory-${slug}`
   return slug || 'memory'
 }
 

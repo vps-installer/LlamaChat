@@ -1,3 +1,5 @@
+import { VoiceInputButton } from './VoiceInputButton'
+import { ChatMemory } from './ChatMemory'
 import { modelForProfile, profileFor, profileReasoning } from '@/lib/gemmaProfiles'
 import TextareaAutosize from 'react-textarea-autosize'
 import { cn, formatBytes } from '@/lib/utils'
@@ -2378,6 +2380,15 @@ const ChatInput = memo(function ChatInput({
                   isStreaming && 'opacity-50 pointer-events-none'
                 )}
               >
+                {IS_TAURI && !effectiveAgentMode && <ChatMemory prompt={prompt} />}
+                {IS_TAURI && IS_WINDOWS && !effectiveAgentMode && (
+                  <VoiceInputButton key={scopeKey ?? currentThreadId ?? 'new'}
+                    onTranscript={(text) => {
+                      const existing = usePrompt.getState().prompt.trimEnd()
+                      setPrompt(existing ? `${existing} ${text}` : text)
+                      textareaRef.current?.focus()
+                    }} />
+                )}
                 {/* Dropdown for attachments — hidden in agent mode */}
                 {!effectiveAgentMode && (
                 <DropdownMenu>

@@ -7,8 +7,7 @@ import { useThreads } from '@/hooks/useThreads'
 import { rememberNote } from '@/lib/agentWorkspace'
 
 /**
- * Chat's only write path into the shared agent memory: user-driven, one click
- * per assistant message. The note is named after the thread title and its full
+ * Saves a chat message to shared local memory at the user's request. The note is named after the thread title and its full
  * text lands in the store both surfaces recall from. No silent model writes on
  * a surface that advertises no memory tools.
  */

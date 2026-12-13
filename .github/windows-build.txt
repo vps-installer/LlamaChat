@@ -1,1 +1,1 @@
-LlamaChat 0.8.9
+LlamaChat 0.9.0

@@ -88,6 +88,8 @@ describe('agentWorkspace', () => {
     )
     expect(slugifyMemoryName('  ---  ')).toBe('memory')
     expect(slugifyMemoryName('')).toBe('memory')
+    expect(slugifyMemoryName('Язык ответа')).toBe('язык-ответа')
+    expect(slugifyMemoryName('CON')).toBe('memory-con')
     expect(slugifyMemoryName('a'.repeat(100))).toHaveLength(60)
   })
 

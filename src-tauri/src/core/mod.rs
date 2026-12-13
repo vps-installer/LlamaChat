@@ -29,3 +29,6 @@ pub mod threads;
 // `updater::mod`.
 #[cfg(not(any(target_os = "android", target_os = "ios")))]
 pub mod updater;
+
+#[cfg(not(feature = "cli"))]
+pub mod voice;

@@ -37,6 +37,7 @@ use tokio::sync::Mutex;
 macro_rules! invoke_commands_with_extras {
     ($($extra:path),* $(,)?) => {
         tauri::generate_handler![
+        core::voice::transcribe_voice,
         // FS commands - Deperecate soon
         core::filesystem::commands::join_path,
         core::filesystem::commands::mkdir,

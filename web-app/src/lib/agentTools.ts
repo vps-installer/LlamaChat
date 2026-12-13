@@ -160,6 +160,7 @@ let digestNow = ''
  */
 export function invalidateMemory(): void {
   memoryCache = null
+  digestNow = ''
 }
 
 async function loadMemorySnapshot(): Promise<MemorySnapshot> {
@@ -191,15 +192,16 @@ async function loadMemorySnapshot(): Promise<MemorySnapshot> {
 }
 
 function getMemorySnapshot(): Promise<MemorySnapshot> {
-  memoryCache ??= loadMemorySnapshot()
-    .catch((e) => {
+  if (!memoryCache) {
+    const snapshot = loadMemorySnapshot().catch((e) => {
       console.warn('[agentTools] Failed to load memory:', messageOf(e))
       return { catalog: [], digest: '' }
     })
-    .then((snapshot) => {
-      digestNow = snapshot.digest
-      return snapshot
+    memoryCache = snapshot
+    void snapshot.then((value) => {
+      if (memoryCache === snapshot) digestNow = value.digest
     })
+  }
   return memoryCache
 }
 
