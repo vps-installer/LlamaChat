@@ -1,4 +1,3 @@
-import { readTutorReply, stopTutorSpeech } from '@/lib/tutorSpeech'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { createFileRoute, useParams, useSearch } from '@tanstack/react-router'
@@ -410,8 +409,6 @@ function ThreadDetail() {
   const continueReplaceIdRef = useRef<string | null>(null)
 
   // Use the AI SDK chat hook
-  useEffect(() => () => stopTutorSpeech(threadId), [threadId])
-
   const {
     messages: chatMessages,
     status,
@@ -605,11 +602,6 @@ function ThreadDetail() {
           )
         } else {
           addMessage(assistantMessage)
-          if (!isStoppedTurn && !isError && finishReason !== 'tool-calls'
-            && useThreads.getState().currentThreadId === threadId) {
-            const reply = message.parts.flatMap((part) => part.type === 'text' ? [part.text] : []).join('\n')
-            if (reply) void readTutorReply(threadId, reply)
-          }
           // New generation becomes the active branch under its parent so
           // version navigation lands on the latest reply by default.
           if (parentForAssistant) {

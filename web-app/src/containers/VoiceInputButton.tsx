@@ -6,10 +6,7 @@ import { DICTATION_SECONDS, voiceRecordingBase64 } from '@/lib/localVoice'
 import { useTranslation } from '@/i18n/react-i18next-compat'
 import { toast } from 'sonner'
 
-export function VoiceInputButton({ onTranscript, onRecordStart }: {
-  onTranscript: (text: string) => void
-  onRecordStart?: () => void
-}) {
+export function VoiceInputButton({ onTranscript }: { onTranscript: (text: string) => void }) {
   const { t } = useTranslation()
   const [status, setStatus] = useState<'idle' | 'starting' | 'recording' | 'transcribing'>('idle')
   const active = useRef<MediaRecorder | null>(null)
@@ -28,7 +25,6 @@ export function VoiceInputButton({ onTranscript, onRecordStart }: {
   }, [])
 
   async function record() {
-    onRecordStart?.()
     setStatus('starting')
     let stream: MediaStream | undefined
     try {

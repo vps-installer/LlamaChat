@@ -38,9 +38,6 @@ macro_rules! invoke_commands_with_extras {
     ($($extra:path),* $(,)?) => {
         tauri::generate_handler![
         core::voice::transcribe_voice,
-        core::voice::synthesize_voice,
-        core::voice::play_neural_wav,
-        core::voice::stop_neural_wav,
         // FS commands - Deperecate soon
         core::filesystem::commands::join_path,
         core::filesystem::commands::mkdir,

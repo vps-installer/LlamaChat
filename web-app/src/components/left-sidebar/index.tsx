@@ -5,7 +5,6 @@ import { NavCowork } from './NavCowork'
 import { NavMain } from './NavMain'
 import { NavProjects } from './NavProjects'
 import { NavTabs } from './NavTabs'
-import { LanguagePractice } from '@/containers/LanguagePractice'
 import { useLeftPanel } from '@/hooks/useLeftPanel'
 
 import {
@@ -47,7 +46,6 @@ export function LeftSidebar() {
           </div>
           <NavTabs surfacePath={surfacePath} />
           {isCowork ? <NavCowork /> : <NavMain />}
-          <LanguagePractice />
         </SidebarHeader>
         <SidebarContent className="mask-b-from-95% mask-t-from-98%">
           {!isCowork && (
