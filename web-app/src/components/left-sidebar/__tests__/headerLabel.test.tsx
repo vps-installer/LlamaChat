@@ -43,6 +43,8 @@ vi.mock('@/components/ui/sidebar', () => {
   }
 })
 
+vi.mock('@/containers/LanguagePractice', () => ({ LanguagePractice: () => null }))
+
 import { LeftSidebar } from '..'
 
 beforeEach(() => {

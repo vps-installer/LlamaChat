@@ -3,6 +3,7 @@ import { IconPlayerStopFilled, IconVolume } from '@tabler/icons-react'
 import { Button } from '@/components/ui/button'
 import { useTranslation } from '@/i18n/react-i18next-compat'
 import { localSpeechVoice } from '@/lib/localVoice'
+import { isLessonSpeaking } from '@/lib/lessonSpeech'
 import { toast } from 'sonner'
 
 export function VoiceReadButton({ text }: { text: string }) {
@@ -23,6 +24,7 @@ export function VoiceReadButton({ text }: { text: string }) {
   function play() {
     const engine = window.speechSynthesis
     if (speaking) { engine.cancel(); setSpeaking(false); current.current = null; return }
+    if (isLessonSpeaking()) { toast.info('Идёт озвучка языкового занятия'); return }
     const voice = localSpeechVoice(text, engine.getVoices())
     if (!voice) {
       toast.error(t('common:localVoice.noLocalVoice'))
